@@ -1,6 +1,6 @@
 import { composeStories } from '@storybook/react-vite';
 import { describe, expect, test } from 'vitest';
-import { page, userEvent } from 'vitest/browser';
+import { commands, page, userEvent } from 'vitest/browser';
 
 import * as stories from '@/components/FacetedBrowser/__stories__/FacetedBrowser.stories';
 import {
@@ -48,6 +48,48 @@ const visualCases: readonly VisualCase[] = [
     height: 768,
     visible: [desktopTable],
     hidden: [hiddenCards],
+  },
+  {
+    name: 'faceted-browser-card-details-side-dark',
+    story: dark.CardRecordDetails,
+    storyId: 'components-facetedbrowser--card-record-details',
+    width: 1440,
+    height: 900,
+    visible: [page.getByRole('list', { name: 'records cards' })],
+    beforeScreenshot: async () => {
+      await userEvent.click(
+        page.getByRole('button', { name: 'Details for Record 001' }),
+      );
+      await expect
+        .element(page.getByRole('dialog', { name: 'Details: Record 001' }))
+        .toBeVisible();
+    },
+    // The click leaves the pointer over the page; move it away so later
+    // captures do not show a hover state.
+    afterScreenshot: async () => {
+      await commands.movePointer(-1, -1);
+    },
+  },
+  {
+    name: 'faceted-browser-card-details-bottom-dark',
+    story: dark.CardRecordDetails,
+    storyId: 'components-facetedbrowser--card-record-details',
+    width: 390,
+    height: 844,
+    visible: [page.getByRole('list', { name: 'records cards' })],
+    beforeScreenshot: async () => {
+      await userEvent.click(
+        page.getByRole('button', { name: 'Details for Record 001' }),
+      );
+      await expect
+        .element(page.getByRole('dialog', { name: 'Details: Record 001' }))
+        .toBeVisible();
+    },
+    // The click leaves the pointer over the page; move it away so later
+    // captures do not show a hover state.
+    afterScreenshot: async () => {
+      await commands.movePointer(-1, -1);
+    },
   },
   {
     name: 'faceted-browser-focus-dark',
