@@ -34,6 +34,28 @@ test('mobile Items monster drops', async ({ page }) => {
   await expect(page).toHaveScreenshot('mobile-items-drops.png');
 });
 
+test('desktop Items ores', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 1100 });
+  await page.goto(ORES);
+  await browseReady(page);
+  await expect(
+    page.locator('[data-record-card-layout="identity"]').first(),
+  ).toBeVisible();
+  await expect(page.getByText('Lamplight Ore')).toBeVisible();
+  await expect(page).toHaveScreenshot('desktop-items-ores.png');
+});
+
+test('mobile Items ores', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 1600 });
+  await page.goto(ORES);
+  await browseReady(page);
+  await expect(
+    page.locator('[data-record-card-layout="identity"]').first(),
+  ).toBeVisible();
+  await expect(page.getByText('Lamplight Ore')).toBeVisible();
+  await expect(page).toHaveScreenshot('mobile-items-ores.png');
+});
+
 test('desktop Items monster drops not required', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1100 });
   await page.goto(MONSTER_DROPS);
