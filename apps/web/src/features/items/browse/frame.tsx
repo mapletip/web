@@ -29,6 +29,7 @@ import { useRouteOverlay } from '@/features/route-overlay/useRouteOverlay';
 
 import { ITEM_KINDS } from '../kinds';
 import type { ItemCardContext, ItemKind } from '../kinds/types';
+import { relationFilter, relationQueryField } from '../kinds/relation-filter';
 import { MesoAmount } from '../shared';
 
 import { formatFullness } from './fullness';
@@ -366,20 +367,37 @@ export function ItemFrame({
     },
     [overlay],
   );
+  const allQueryFields = useMemo(
+    () => [
+      ...ALL_QUERY_FIELDS,
+      relationQueryField({
+        relations,
+        kind: 'needed-for-quest',
+        label: 'Quest',
+      }),
+      relationQueryField({ relations, kind: 'monster-drop', label: 'Monster' }),
+    ],
+    [relations],
+  );
   const facets = useMemo(
     () =>
       crossCategory
-        ? crossCategoryFacets({ rows: displayedRows, coverage })
-        : categoryFacets({
-            rows: displayedRows,
-            kind,
-            coverage,
-            relations,
-          }),
+        ? [
+            ...crossCategoryFacets({ rows: displayedRows, coverage }),
+            ...relationFilter({
+              relations,
+              kind: 'needed-for-quest',
+              label: 'Quest',
+            }),
+            ...relationFilter({
+              relations,
+              kind: 'monster-drop',
+              label: 'Monster',
+            }),
+          ]
+        : categoryFacets({ rows: displayedRows, kind, coverage, relations }),
     [crossCategory, coverage, displayedRows, kind, relations],
   );
-  const searchFields = crossCategory ? ALL_SEARCH_FIELDS : categorySearchFields;
-
   return (
     <BrowsePageShell fillViewport={false}>
       <FacetedBrowser
@@ -468,13 +486,13 @@ export function ItemFrame({
         idAccessor="sourceId"
         queryFields={
           crossCategory
-            ? ALL_QUERY_FIELDS
+            ? allQueryFields
             : [
                 ...CATEGORY_QUERY_FIELDS,
                 ...(kind?.card?.queryFields?.({ coverage, relations }) ?? []),
               ]
         }
-        searchFields={searchFields}
+        searchFields={crossCategory ? ALL_SEARCH_FIELDS : categorySearchFields}
         facets={facets}
         sortOptions={sortOptions}
         recordNoun={`${BUILDS[buildId].label} items`}

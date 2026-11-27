@@ -28,7 +28,7 @@ function row(options: {
   const key = options.key ?? 'item:one';
   return {
     key,
-    sourceId: key,
+    sourceId: key.replace('item:', ''),
     publicId: key.padEnd(8, '0').slice(0, 8),
     slug: 'practice-token',
     name: 'Practice Token',
@@ -53,16 +53,16 @@ function row(options: {
 const relations: ProjectedRelations = {
   'needed-for-quest': {
     targets: [{ publicId: 'quest:a', name: 'Amber Errand' }],
-    byItem: { 'item:one': [0] },
-    unestablished: ['item:unknown'],
+    byItem: { one: [0] },
+    unestablished: ['unknown'],
   },
   'used-in-recipe': {
     targets: [{ publicId: 'recipe:a', name: 'Amber Mixture' }],
-    byItem: { 'item:one': [0] },
+    byItem: { one: [0] },
   },
   'monster-drop': {
     targets: [{ publicId: 'monster:a', name: 'Amber Beast' }],
-    byItem: { 'item:one': [0] },
+    byItem: { one: [0] },
   },
 };
 
