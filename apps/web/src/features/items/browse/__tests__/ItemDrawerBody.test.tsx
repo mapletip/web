@@ -117,11 +117,14 @@ describe('formatItemFacts', () => {
       formatItemFacts({
         record: row({
           buff: {
-            effects: [{ stat: 'magicAttack', unit: 'flat', value: 8 }],
+            effects: [
+              { stat: 'magicAttack', unit: 'flat', value: 8 },
+              { stat: 'accuracy', unit: 'flat', value: -5 },
+            ],
           },
         }),
       }),
-    ).toEqual(['+8 magic attack']);
+    ).toEqual(['+8 magic attack, −5 accuracy']);
   });
 });
 
