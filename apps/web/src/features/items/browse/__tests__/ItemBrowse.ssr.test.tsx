@@ -428,7 +428,8 @@ describe('Items Browse server rendering', () => {
     const stars = await renderPath('/maplestory/items/use/throwing-stars');
     const starsMain = mainHtml(stars.html);
     expect(starsMain).toContain('Practice Stars');
-    expect(starsMain).toContain('+27 attack · 800 per stack');
+    expect(starsMain).toContain('+27 attack');
+    expect(starsMain).toContain('800 per stack');
     expect(starsMain).not.toContain('Silent Arrow');
     expect(starsMain).toContain('data-record-card-layout="compactMediaAside"');
 
@@ -464,7 +465,8 @@ describe('Items Browse server rendering', () => {
     );
     const main = mainHtml(html);
     expect(main).toContain('GMS Native Alpha Card');
-    expect(main).toContain('+5 weapon attack · Lasts 30 minutes');
+    expect(main).toContain('+5 weapon attack');
+    expect(main).toContain('Lasts 30 minutes');
     expect(main).toContain('data-record-card-layout="compactMediaAside"');
   });
 

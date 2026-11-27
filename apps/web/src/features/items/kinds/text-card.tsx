@@ -1,15 +1,10 @@
 import { formatGameText } from '../browse/game-text';
 import { GameText } from '../browse/GameText';
-import type { ItemRow } from '../browse/project';
 import { MesoAmount } from '../shared';
 
 import type { ItemCardDescription } from './types';
 
-export function textCard({
-  extraFact,
-}: {
-  readonly extraFact?: (row: ItemRow) => string | undefined;
-} = {}): ItemCardDescription {
+export function textCard(): ItemCardDescription {
   return {
     layout: 'short',
     columns: { base: 1, md: 2, lg: 2 },
@@ -24,6 +19,5 @@ export function textCard({
         <MesoAmount amount={row.sellPrice} />
       );
     },
-    ...(extraFact === undefined ? {} : { footer: (row) => extraFact(row) }),
   };
 }
