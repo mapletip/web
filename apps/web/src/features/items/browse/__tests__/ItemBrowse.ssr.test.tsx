@@ -200,7 +200,10 @@ describe('Items Browse server rendering', () => {
 
   it('renders Quest Items with a named quest in the first response', async () => {
     const { html } = await renderPath('/maplestory/items/etc/quest-items');
-    expect(mainHtml(html)).toContain('Required by Thread Trial');
+    expect(mainHtml(html).replaceAll('<!-- -->', '')).toContain(
+      'For the quest ',
+    );
+    expect(mainHtml(html)).toContain('Thread Trial');
     expect(mainHtml(html)).toContain('Quest status');
     expect(mainHtml(html)).toContain('Search quests');
   });
@@ -316,7 +319,7 @@ describe('Items Browse server rendering', () => {
   it('keeps Quest Items counts when the roster fails and removes the Quest picker', async () => {
     mockedRelations.mockRejectedValue(new Error('Fixture roster unavailable'));
     const { html } = await renderPath('/maplestory/items/etc/quest-items');
-    expect(mainHtml(html)).toContain('Required by 2 quests');
+    expect(mainHtml(html)).toContain('For 2 quests');
     expect(mainHtml(html)).toContain('Quest status');
     expect(mainHtml(html)).not.toContain('Search quests');
   });
@@ -325,6 +328,7 @@ describe('Items Browse server rendering', () => {
     const { router, html } = await renderPath('/maplestory/items/use/scrolls');
     const rail = railHtml(html);
 
+    expect(mainHtml(html)).toContain('data-record-card-layout="identity"');
     expect(html).toMatch(/<h1[^>]*>MapleStory Classic World Scrolls<\/h1>/u);
     expect(html).toContain('Unsorted Practice Scroll');
     expect(mainHtml(html)).toContain('One Handed Sword');
@@ -381,6 +385,9 @@ describe('Items Browse server rendering', () => {
 
   it('renders chair recovery in the first response', async () => {
     const { html } = await renderPath('/maplestory/items/setup/chairs');
+    expect(mainHtml(html)).toContain(
+      'data-record-card-layout="compactMediaAside"',
+    );
     expect(mainHtml(html)).toContain('Amber Seat');
     expect(mainHtml(html)).toContain('+50 HP');
     expect(mainHtml(html)).toContain('Recovers HP');
@@ -616,11 +623,12 @@ describe('Items Browse server rendering', () => {
     expect(text).toContain('Set-up');
     expect(text).toContain('Scrolls');
     expect(text).toContain('Monster Drops');
-    // Cross-category results use one plain picture card, never a category's own card.
-    expect(html).toContain('data-record-card-layout="picture"');
+    // Cross-category results use a short card with category and fact in one line.
+    expect(html).toContain('data-record-card-layout="compactMediaAside"');
     expect(html).not.toMatch(
-      /data-record-card-layout="(identity|compactMediaAside)"/u,
+      /data-record-card-layout="(identity|quietIdentity|picture)"/u,
     );
+    expect(text).toMatch(/Quest Items · For \d+ quests/u);
     expect(headMeta(router)).toContainEqual({
       name: 'robots',
       content: 'noindex,follow',
