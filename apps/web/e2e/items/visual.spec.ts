@@ -2,6 +2,8 @@ import { fixtureRelease } from '../../src/mocks/release';
 import { browseReady } from '../browse-ready';
 import { expect, test } from '../fixtures';
 
+import { ItemsPage } from './page/items-page';
+
 const LANDING = '/maplestory/items';
 const GROUP = '/maplestory/items/etc';
 const CATEGORY = '/maplestory/items/use/scrolls';
@@ -359,8 +361,8 @@ test('desktop Items all', async ({ page }) => {
 
 test('desktop Items all filtered by a quest', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1100 });
-  await page.goto(LANDING);
-  await browseReady(page);
+  // Wait for hydration so typing reaches the quest search.
+  await new ItemsPage(page).goto(LANDING);
   const quest = page.getByRole('combobox', {
     name: 'Items a quest requires',
   });
