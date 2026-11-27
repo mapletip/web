@@ -70,7 +70,7 @@ function itemFacts({
   return facts;
 }
 
-export interface ItemDetailProps {
+interface ItemDetailProps {
   readonly buildId: BuildId;
   readonly record: CategorizedItemRow;
   readonly relations: LoadedItemRelations;

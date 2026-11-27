@@ -122,8 +122,6 @@ export function createItemRelationReader(buildId: BuildId) {
   };
 }
 
-export type ItemRelationReader = ReturnType<typeof createItemRelationReader>;
-
 export interface ItemDetailQuestEntry {
   readonly key: string;
   readonly name: string;
@@ -133,13 +131,13 @@ export interface ItemDetailQuestEntry {
   readonly recurrenceText?: string;
 }
 
-export interface ItemDetailRecipeEntry {
+interface ItemDetailRecipeEntry {
   readonly key: string;
   readonly productName: string;
   readonly amountText?: string;
 }
 
-export interface ItemDetailMonsterEntry {
+interface ItemDetailMonsterEntry {
   readonly key: string;
   readonly name: string;
   readonly levelText?: string;
