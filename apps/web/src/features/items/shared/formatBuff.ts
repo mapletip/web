@@ -1,3 +1,7 @@
+import type {
+  RecordCardValuePart,
+  RecordCardValueTone,
+} from '@mapletip/component-library';
 import type { ItemBrowseRecordV2_2 } from '@mapletip/data/items';
 
 import { numberFormat } from '../browse/number-format';
@@ -40,15 +44,50 @@ export function formatBuff({
 }: {
   readonly buff: NonNullable<CategorizedItemRow['buff']>;
 }): string {
-  const effects = buff.effects
-    .map(({ stat, unit, value }) => {
-      const sign = value >= 0 ? '+' : '';
+  const { effects, duration } = formatBuffParts({ buff });
+  const summary = effects.map((part) => part.text).join(', ');
+  return duration === undefined ? summary : `${summary} · ${duration}`;
+}
+
+export interface FormattedBuff {
+  readonly effects: readonly RecordCardValuePart[];
+  readonly duration: string | undefined;
+}
+
+function effectTone({
+  stat,
+  value,
+}: {
+  readonly stat: BuffStat;
+  readonly value: number;
+}): RecordCardValueTone {
+  if (value < 0) return 'critical';
+  if (stat === 'maxHp') return 'warm';
+  if (stat === 'maxMp') return 'cool';
+  return 'accent';
+}
+
+export function formatBuffParts({
+  buff,
+}: {
+  readonly buff: NonNullable<CategorizedItemRow['buff']>;
+}): FormattedBuff {
+  const effects: RecordCardValuePart[] = buff.effects.map(
+    ({ stat, unit, value }, index) => {
+      const sign = value < 0 ? '−' : '+';
       const suffix = unit === 'percent' ? '%' : '';
-      return `${sign}${numberFormat.format(value)}${suffix} ${BUFF_STAT_LABELS[stat]}`;
-    })
-    .join(', ');
-  if (buff.durationSeconds != null && buff.durationSeconds > 0) {
-    return `${effects} · Lasts ${formatDuration({ seconds: buff.durationSeconds })}`;
-  }
-  return effects;
+      return {
+        id: `${stat}-${unit}-${index}`,
+        text: `${sign}${numberFormat.format(Math.abs(value))}${suffix} ${BUFF_STAT_LABELS[stat]}`,
+        tone: effectTone({ stat, value }),
+      };
+    },
+  );
+  const duration =
+    effects.length > 0 &&
+    buff.durationSeconds != null &&
+    buff.durationSeconds > 0
+      ? `Lasts ${formatDuration({ seconds: buff.durationSeconds })}`
+      : undefined;
+  return { effects, duration };
 }

@@ -55,7 +55,7 @@ describe('text category cards', () => {
     const view = render(
       <MantineProvider>
         <p>
-          {otherUse.card?.lead(baseRow, {
+          {otherUse.card?.lead?.(baseRow, {
             ...context,
             descriptions: { [baseRow.sourceId]: description },
           })}
@@ -66,11 +66,11 @@ describe('text category cards', () => {
     view.unmount();
   });
 
-  it('formats MapleStory text codes in card descriptions', () => {
+  it('formats published text codes in card descriptions', () => {
     const view = render(
       <MantineProvider>
         <p>
-          {otherUse.card?.lead(baseRow, {
+          {otherUse.card?.lead?.(baseRow, {
             ...context,
             descriptions: {
               [baseRow.sourceId]:
@@ -96,7 +96,7 @@ describe('text category cards', () => {
     (sellPrice, expected) => {
       const view = render(
         <MantineProvider>
-          {otherUse.card?.lead({ ...baseRow, sellPrice }, context)}
+          {otherUse.card?.lead?.({ ...baseRow, sellPrice }, context)}
         </MantineProvider>,
       );
       expect(screen.getByText(expected)).toBeTruthy();
@@ -109,18 +109,17 @@ describe('text category cards', () => {
   );
 
   it('omits the lead when both description and sell price are unknown', () => {
-    expect(otherUse.card?.lead(baseRow, context)).toBeUndefined();
+    expect(otherUse.card?.lead?.(baseRow, context)).toBeUndefined();
   });
 
-  it('shows the published fullness on Pet Food cards', () => {
+  it('shows the published fullness as the Pet Food headline', () => {
     expect(
-      petFood.card?.footer?.(
-        categorized({ kind: 'pet-food', fullness: 30 }),
-        context,
-      ),
-    ).toBe('Restores 30 fullness');
+      petFood.card.value(categorized({ kind: 'pet-food', fullness: 30 })),
+    ).toEqual([
+      { id: 'fullness', text: 'Restores 30 fullness', tone: 'accent' },
+    ]);
     expect(
-      petFood.card?.footer?.(categorized({ kind: 'pet-food' }), context),
+      petFood.card.value(categorized({ kind: 'pet-food' })),
     ).toBeUndefined();
   });
 
