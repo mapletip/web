@@ -10,7 +10,7 @@ import type {
 
 interface RecordFactsProps {
   readonly facts: readonly RecordFact[];
-  readonly linkRenderer: RecordCardLinkRenderer | undefined;
+  readonly linkRenderer?: RecordCardLinkRenderer | undefined;
 }
 
 /** A semantic list of short, optionally linked record facts. */
@@ -47,7 +47,11 @@ export function RecordFacts({
         );
 
         return (
-          <li key={fact.id} className={classes['fact']}>
+          <li
+            key={fact.id}
+            className={classes['fact']}
+            aria-current={fact.selected ? 'true' : undefined}
+          >
             {fact.destination === undefined ? (
               <div className={classes['factRow']}>{content}</div>
             ) : (

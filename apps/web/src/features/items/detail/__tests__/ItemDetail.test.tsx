@@ -119,4 +119,63 @@ describe('ItemDetail', () => {
     expect(screen.getByText('+10 speed · Lasts 45 seconds')).toBeTruthy();
     expect(screen.getByText('1 meso')).toBeTruthy();
   });
+
+  it('shows scroll family tiers with the open tier marked and other tiers linked', () => {
+    const lesser = row({
+      sourceId: 'scroll-lesser',
+      key: 'item:scroll-lesser',
+      publicId: 'aaaa1111',
+      slug: 'lesser-practice-sword-scroll',
+      name: 'Lesser Practice Sword Scroll',
+      kind: 'scrolls',
+      kindPath: ['all', 'use', 'scrolls'],
+      tier: 'lesser',
+      success: 80,
+      stats: { weaponAttack: 2 },
+    });
+    const greater = row({
+      sourceId: 'scroll-greater',
+      key: 'item:scroll-greater',
+      publicId: 'bbbb2222',
+      slug: 'greater-practice-sword-scroll',
+      name: 'Greater Practice Sword Scroll',
+      kind: 'scrolls',
+      kindPath: ['all', 'use', 'scrolls'],
+      tier: 'greater',
+      success: 80,
+      cursed: 50,
+      stats: { weaponAttack: 5 },
+    });
+
+    renderDetail({ ...greater, scrollMembers: [lesser, greater] });
+
+    const tiers = screen.getByRole('region', { name: 'Scroll tiers' });
+    expect(tiers.querySelector('[aria-current="true"]')?.textContent).toContain(
+      'Greater',
+    );
+    const lesserLink = screen.getByRole('link', { name: /Lesser/u });
+    expect(lesserLink).toHaveAttribute(
+      'href',
+      '/maplestory/items/lesser-practice-sword-scroll-aaaa1111',
+    );
+    expect(screen.queryByRole('link', { name: /Greater/u })).toBeNull();
+  });
+
+  it('omits scroll tiers for a scroll outside a family', () => {
+    renderDetail(
+      row({
+        sourceId: 'scroll-solo',
+        key: 'item:scroll-solo',
+        publicId: 'cccc3333',
+        slug: 'solo-practice-scroll',
+        name: 'Solo Practice Scroll',
+        kind: 'scrolls',
+        kindPath: ['all', 'use', 'scrolls'],
+        success: 60,
+        stats: { accuracy: 1 },
+      }),
+    );
+
+    expect(screen.queryByRole('region', { name: 'Scroll tiers' })).toBeNull();
+  });
 });

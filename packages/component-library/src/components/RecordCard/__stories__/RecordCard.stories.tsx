@@ -10,7 +10,7 @@ import {
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, within } from 'storybook/test';
 
-import { RecordCard } from '@/components/RecordCard';
+import { RecordCard, RecordFacts } from '@/components/RecordCard';
 import { Thumbnail } from '@/components/Thumbnail';
 import smallImage from '@/fixtures/thumbnail-small.svg?url';
 
@@ -269,6 +269,31 @@ export const IdentityLinkedFacts: Story = {
   },
 };
 
+export const SelectedFacts: Story = {
+  args: { title: 'Copper Compass' },
+  render: () => (
+    <Stage>
+      <RecordFacts
+        facts={[
+          {
+            id: 'lesser',
+            label: 'Lesser',
+            detail: '80% success',
+            values: ['+2 weapon attack'],
+            selected: true,
+          },
+          {
+            id: 'greater',
+            label: 'Greater',
+            detail: '80% success · can destroy item',
+            values: ['+5 weapon attack'],
+            destination: { href: '#greater' },
+          },
+        ]}
+      />
+    </Stage>
+  ),
+};
 export const IdentityLongText: Story = {
   args: { title: 'Copper Compass', layout: 'identity' },
   render: () => (

@@ -25,6 +25,7 @@ export interface RecordFact {
   readonly detail?: string;
   readonly values?: readonly [ReactNode, ReactNode?];
   readonly destination?: RecordCardDestination;
+  readonly selected?: boolean;
 }
 
 interface RecordCardBaseProps {

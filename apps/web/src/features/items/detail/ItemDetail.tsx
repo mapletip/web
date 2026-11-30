@@ -9,6 +9,7 @@ import { DetailBreadcrumbs } from '@/features/detail';
 
 import type { CategorizedItemRow } from '../browse/project';
 import { ITEM_KINDS } from '../kinds';
+import type { ItemKind } from '../kinds/types';
 import { formatBuff, MesoAmount } from '../shared';
 
 import { ItemRelations } from './ItemRelations';
@@ -82,9 +83,11 @@ export function ItemDetail({
   relations,
 }: ItemDetailProps): ReactElement {
   const facts = itemFacts({ record });
-  const categoryLabel = ITEM_KINDS.find(
-    (kind) => kind.id === record.kind,
-  )?.label;
+  const kind: ItemKind | undefined = ITEM_KINDS.find(
+    (entry) => entry.id === record.kind,
+  );
+  const categoryLabel = kind?.label;
+  const detailContent = kind?.card?.detailContent?.({ record, buildId });
   return (
     <DetailPageShell>
       <Stack gap="lg">
@@ -118,6 +121,7 @@ export function ItemDetail({
             <FactSheet facts={facts} />
           </Stack>
         </Paper>
+        {detailContent}
         <ItemRelations relations={relations} />
       </Stack>
     </DetailPageShell>

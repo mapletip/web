@@ -375,6 +375,7 @@ export function ItemFrame({
           }),
     [crossCategory, coverage, displayedRows, kind, relations],
   );
+  const searchFields = crossCategory ? ALL_SEARCH_FIELDS : categorySearchFields;
 
   return (
     <BrowsePageShell fillViewport={false}>
@@ -470,7 +471,7 @@ export function ItemFrame({
                 ...(kind?.card?.queryFields?.({ coverage, relations }) ?? []),
               ]
         }
-        searchFields={crossCategory ? ALL_SEARCH_FIELDS : categorySearchFields}
+        searchFields={searchFields}
         facets={facets}
         sortOptions={sortOptions}
         recordNoun={`${BUILDS[buildId].label} items`}
