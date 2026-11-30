@@ -4,6 +4,30 @@ import { expect, test } from '../fixtures';
 import { ItemsPage } from './page/items-page';
 
 const SCROLLS = '/maplestory/items/use/scrolls';
+
+test('a scroll tier opens that scroll detail page and Back returns to Scrolls', async ({
+  page,
+}) => {
+  const items = new ItemsPage(page);
+  await items.goto(SCROLLS);
+  const card = page
+    .locator('[data-record-card-layout="identity"]')
+    .filter({ has: page.getByRole('heading', { name: 'One Handed Sword' }) });
+  await card
+    .getByRole('link', { name: /Greater.*80% success.*can destroy item/u })
+    .click();
+  await expect(page).toHaveURL(
+    /\/maplestory\/items\/greater-practice-sword-scroll-[a-z0-9]{8}$/u,
+  );
+  await expect(
+    page.getByRole('heading', {
+      level: 1,
+      name: 'Greater Practice Sword Scroll',
+    }),
+  ).toBeVisible();
+  await page.goBack();
+  await expect(page).toHaveURL(SCROLLS);
+});
 const POTIONS = '/maplestory/items/use/potions-and-food';
 const PROJECTILES = '/maplestory/items/use/throwing-stars';
 const ARROWS = '/maplestory/items/use/arrows';
@@ -283,7 +307,7 @@ test('Items category is server rendered with metadata and stable addresses', asy
   expect(response.status()).toBe(200);
   const html = await response.text();
   expect(html).toContain('MapleStory Classic World Scrolls');
-  expect(html).toContain('Practice Sword Scroll');
+  expect(html).toContain('One Handed Sword');
   expect(html).toContain('rel="canonical"');
   expect(html).toContain(SCROLLS);
   expect(html).toContain('Item categories');
