@@ -5,6 +5,75 @@ import { ItemsPage } from './page/items-page';
 
 const SCROLLS = '/maplestory/items/use/scrolls';
 const POTIONS = '/maplestory/items/use/potions-and-food';
+const PROJECTILES = '/maplestory/items/use/stars-and-arrows';
+
+test('Stars & Arrows Type facet, attack sort, and GMS v83 Monster Cards work as published', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(
+    isMobile,
+    'Desktop sidebar covers the projectile sort and second-build journey.',
+  );
+  const items = new ItemsPage(page);
+  await items.goto(PROJECTILES);
+  await expect(items.item('Practice Stars')).toBeVisible();
+  await expect(
+    page.getByText('+27 attack · 800 per stack', { exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByText('2,000 per stack', { exact: true }),
+  ).toBeVisible();
+  const type = page.getByRole('group', { name: 'Type' });
+  await expect(
+    type.getByRole('checkbox', { name: /^Throwing stars \(/u }),
+  ).toBeVisible();
+  await expect(
+    type.getByRole('checkbox', { name: /^Arrows \(/u }),
+  ).toBeVisible();
+  await expect(
+    type.getByRole('checkbox', { name: /^Bullets \(/u }),
+  ).toHaveCount(0);
+
+  await page.getByRole('combobox', { name: 'Sort' }).click();
+  await page.getByRole('option', { name: 'Attack (high to low)' }).click();
+  await expect(
+    page.locator('[data-record-card-layout="compactMediaAside"] h3'),
+  ).toContainText(['Practice Stars', 'Training Stars', 'Silent Arrow']);
+  await expect(page).toHaveURL(/sort=attack-desc/u);
+
+  await type.getByRole('checkbox', { name: /^Arrows \(/u }).click();
+  await expect(items.item('Silent Arrow')).toBeVisible();
+  await expect(items.item('Practice Stars')).toBeHidden();
+
+  await items.goto('/maplestory/gms-v83/items/use/stars-and-arrows');
+  await expect(
+    page
+      .getByRole('group', { name: 'Type' })
+      .getByRole('checkbox', { name: /^Bullets \(/u }),
+  ).toBeVisible();
+
+  await items.goto('/maplestory/gms-v83/items/use/monster-cards');
+  await expect(items.item('GMS Native Alpha Card')).toBeVisible();
+  await expect(
+    page.getByText('+5 weapon attack · Lasts 30 minutes', { exact: true }),
+  ).toBeVisible();
+});
+
+test('Stars & Arrows Type filter works in the mobile drawer', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(!isMobile, 'Mobile filter drawer journey.');
+  const items = new ItemsPage(page);
+  await items.goto(PROJECTILES);
+  await page.getByRole('button', { name: /Type/u }).click();
+  const drawer = page.getByRole('dialog');
+  await drawer.getByRole('checkbox', { name: /^Arrows \(/u }).click();
+  await drawer.getByRole('button', { name: /^Show /u }).click();
+  await expect(items.item('Silent Arrow')).toBeVisible();
+  await expect(items.item('Practice Stars')).toBeHidden();
+});
 
 test('Potion effects, buff stat, and HP sort narrow and order cards', async ({
   page,
