@@ -31,6 +31,7 @@ function fixtureRow({ overrides }: { overrides: Partial<ItemRow> }): ItemRow {
     publicId: '12345678',
     slug: 'fixture',
     itemClass: 'consume',
+    name: 'Practice Item',
     ...overrides,
   };
 }
