@@ -4,6 +4,54 @@ import { expect, test } from '../fixtures';
 import { ItemsPage } from './page/items-page';
 
 const SCROLLS = '/maplestory/items/use/scrolls';
+const POTIONS = '/maplestory/items/use/potions-and-food';
+
+test('Potion effects, buff stat, and HP sort narrow and order cards', async ({
+  page,
+  isMobile,
+}) => {
+  const items = new ItemsPage(page);
+  await items.goto(POTIONS);
+  await expect(items.item('Practice Tonic A')).toBeVisible();
+  await expect(
+    page.getByText('+300 HP', { exact: true }).first(),
+  ).toBeVisible();
+  if (isMobile) {
+    await page.getByRole('button', { name: /Effect/u }).click();
+    const drawer = page.getByRole('dialog');
+    await drawer.getByRole('checkbox', { name: /^Restores HP \(/u }).click();
+    await drawer.getByRole('button', { name: /^Show /u }).click();
+  } else {
+    const effect = page.getByRole('group', { name: 'Effect' });
+    await effect.getByRole('checkbox', { name: /^Restores HP \(/u }).click();
+  }
+  await expect(items.item('Practice Tonic B')).toBeHidden();
+  await expect(items.item('Sample Draught')).toBeVisible();
+  if (isMobile) {
+    await page.getByRole('button', { name: /Buff stat/u }).click();
+    const drawer = page.getByRole('dialog');
+    await drawer.getByRole('checkbox', { name: /^Weapon attack \(/u }).click();
+    await drawer.getByRole('button', { name: /^Show /u }).click();
+  } else {
+    const effect = page.getByRole('group', { name: 'Effect' });
+    await effect.getByRole('checkbox', { name: /^Restores MP \(/u }).click();
+    await expect(items.item('Sample Draught')).toBeVisible();
+    await effect.getByRole('checkbox', { name: /^Restores HP \(/u }).click();
+    await effect.getByRole('checkbox', { name: /^Restores MP \(/u }).click();
+    const buffs = page.getByRole('group', { name: 'Buff stat' });
+    await buffs.getByRole('checkbox', { name: /^Weapon attack \(/u }).click();
+  }
+  await expect(items.item('Zesty Tonic')).toBeVisible();
+  await expect(items.item('Brisk Tonic')).toBeVisible();
+  if (!isMobile) {
+    await page.getByRole('combobox', { name: 'Sort' }).click();
+    await page.getByRole('option', { name: 'HP (low to high)' }).click();
+    await expect(
+      page.locator('[data-record-card-layout="compactMediaAside"] h3'),
+    ).toContainText(['Zesty Tonic', 'Brisk Tonic']);
+    await expect(page).toHaveURL(/sort=hp-asc/u);
+  }
+});
 
 test('Chairs and Cash Shop show published facts and coverage-based facets', async ({
   page,
