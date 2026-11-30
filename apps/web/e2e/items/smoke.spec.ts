@@ -1,3 +1,4 @@
+import { fixtureRelease } from '../../src/mocks/release';
 import { expect, test } from '../fixtures';
 
 import { ItemsPage } from './page/items-page';
@@ -171,10 +172,77 @@ test('Item detail renders on direct visit, redirects stale slugs, and rejects un
   const direct = await request.get(href);
   expect(direct.status()).toBe(200);
   expect(await direct.text()).toContain('Sample Draught');
+  const relationsPage = await request.get(
+    '/maplestory/items/etc/ores-and-gems',
+  );
+  expect(relationsPage.status()).toBe(200);
   const stale = href.replace('sample-draught-', 'old-name-');
   const redirected = await request.get(stale, { maxRedirects: 0 });
   expect(redirected.status()).toBe(301);
   expect(redirected.headers()['location']).toContain(href);
   const missing = await request.get('/maplestory/items/unknown-item-00000000');
   expect(missing.status()).toBe(404);
+});
+
+test('Item detail shortens monster lists beyond the limit and expands on request', async ({
+  page,
+}) => {
+  const items = new ItemsPage(page);
+  await items.goto('/maplestory/items/etc/monster-drops?q=Pebble%20Shard%2001');
+
+  await items.itemAction('Pebble Shard 01').click();
+  const monsters = page
+    .getByRole('heading', { name: /Dropped by monsters/u })
+    .locator('..')
+    .locator('..');
+  await expect(monsters.getByRole('listitem')).toHaveCount(6);
+  const showAll = monsters.getByRole('button', { name: 'Show all 7' });
+  await expect(showAll).toBeVisible();
+  await showAll.click();
+  await expect(monsters.getByRole('listitem')).toHaveCount(7);
+  await expect(showAll).toBeHidden();
+});
+
+test('Item detail keeps item facts when connections fail, hides diagnostics, and recovers on retry', async ({
+  page,
+}) => {
+  const neededQuestPath = `/${fixtureRelease.builds.get('cw-launch')!.itemRelatedEntityBrowse['needed-for-quest']!.path}`;
+  const items = new ItemsPage(page);
+  await items.goto('/maplestory/items/etc/ores-and-gems');
+
+  await page.evaluate((path) => {
+    const originalFetch = window.fetch.bind(window);
+    let failOnce = true;
+    window.fetch = async (input, init) => {
+      const url = input instanceof Request ? input.url : String(input);
+      if (failOnce && new URL(url).pathname === path) {
+        failOnce = false;
+        return new Response('Unavailable', { status: 503 });
+      }
+      return originalFetch(input, init);
+    };
+  }, neededQuestPath);
+
+  await items.itemAction('Woven Thread').click();
+  const detail = page.locator('main');
+  await expect(detail).toBeVisible();
+  await expect(detail).toContainText('Ores & Gems');
+  await expect(detail).toContainText('35 mesos');
+  await expect(detail.getByRole('alert')).toHaveText(
+    'Required by quests could not be loaded.',
+  );
+  await expect(detail).toContainText('Paper Kite');
+  await expect(detail).toContainText('Crowned Warden');
+  await expect(detail).not.toContainText('503');
+  await expect(detail).not.toContainText('v2/items');
+
+  await detail.getByRole('button', { name: 'Try again' }).click();
+  await expect(detail).toContainText('Thread Trial');
+  await expect(detail).toContainText('4 needed');
+  await expect(detail).toContainText('Level 8');
+  await expect(detail).toContainText('Paper Kite');
+  await expect(detail).toContainText('2 needed');
+  await expect(detail).toContainText('Crowned Warden');
+  await expect(detail).toContainText('Level 17');
+  await expect(detail).toContainText('Source: GMS v83 Monster Book.');
 });

@@ -2,7 +2,7 @@ import { browseReady } from '../browse-ready';
 import { expect, test } from '../fixtures';
 
 const CATEGORY = '/maplestory/items/use/scrolls';
-const POTIONS = '/maplestory/items/use/potions-and-food';
+const ORES = '/maplestory/items/etc/ores-and-gems';
 
 test('desktop Items category', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1100 });
@@ -50,22 +50,28 @@ test('desktop Items unavailable', async ({ page }) => {
 
 test('desktop Item detail page', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1100 });
-  await page.goto(POTIONS);
+  await page.goto(ORES);
   await browseReady(page);
-  await page.getByRole('link', { name: 'Sample Draught', exact: true }).click();
+  await page.getByRole('link', { name: 'Woven Thread', exact: true }).click();
   await expect(
-    page.getByRole('heading', { level: 1, name: 'Sample Draught' }),
+    page.getByRole('heading', { level: 1, name: 'Woven Thread' }),
   ).toBeVisible();
+  await expect(page.getByText('Thread Trial')).toBeVisible();
+  await expect(page.getByText('Paper Kite')).toBeVisible();
+  await expect(page.getByText('Crowned Warden')).toBeVisible();
   await expect(page).toHaveScreenshot('desktop-item-detail.png');
 });
 
 test('mobile Item detail page', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 950 });
-  await page.goto(POTIONS);
+  await page.goto(ORES);
   await browseReady(page);
-  await page.getByRole('link', { name: 'Sample Draught', exact: true }).click();
+  await page.getByRole('link', { name: 'Woven Thread', exact: true }).click();
   await expect(
-    page.getByRole('heading', { level: 1, name: 'Sample Draught' }),
+    page.getByRole('heading', { level: 1, name: 'Woven Thread' }),
   ).toBeVisible();
+  await expect(page.getByText('Thread Trial')).toBeVisible();
+  await expect(page.getByText('Paper Kite')).toBeVisible();
+  await expect(page.getByText('Crowned Warden')).toBeVisible();
   await expect(page).toHaveScreenshot('mobile-item-detail.png');
 });
