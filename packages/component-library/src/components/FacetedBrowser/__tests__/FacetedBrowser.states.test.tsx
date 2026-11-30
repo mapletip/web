@@ -383,6 +383,27 @@ describe('sort options control', () => {
     ).toBeVisible();
   });
 
+  it('hides the page size select when only one size is offered', () => {
+    render(
+      <MantineProvider>
+        <FacetedBrowser
+          title={<h1>Items</h1>}
+          records={demoRecords}
+          idAccessor="id"
+          presentation="cards"
+          renderCard={(record) => <div>{record.name}</div>}
+          pageSizeOptions={[20]}
+          defaultState={emptyState}
+        />
+      </MantineProvider>,
+    );
+
+    expect(screen.getByRole('heading', { name: 'Items' })).toBeVisible();
+    expect(
+      screen.queryByRole('combobox', { name: 'records per page' }),
+    ).not.toBeInTheDocument();
+  });
+
   it('omitting sortOptions renders only page size select without a sort select', () => {
     render(
       <MantineProvider>
