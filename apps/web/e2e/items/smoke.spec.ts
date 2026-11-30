@@ -184,6 +184,47 @@ test('Item detail renders on direct visit, redirects stale slugs, and rejects un
   expect(missing.status()).toBe(404);
 });
 
+test('Legacy item addresses redirect by published id while categories stay browsable', async ({
+  request,
+  page,
+}) => {
+  const items = new ItemsPage(page);
+  await items.goto('/maplestory/items/use/potions-and-food');
+  const href = await items.itemAction('Sample Draught').getAttribute('href');
+  if (href === null) throw new Error('Item destination missing');
+  const publicId = href.slice(-8);
+  for (const legacy of [
+    `/maplestory/items/consume/old-draught-${publicId}`,
+    `/maplestory/items/etc/old-draught-${publicId}`,
+    `/maplestory-item/consume/old-draught/${publicId}`,
+    `/maplestory-item/old-draught/${publicId}`,
+    '/maplestory-item/sample-draught/sample-draught',
+  ]) {
+    const response = await request.get(legacy, { maxRedirects: 0 });
+    expect(response.status(), legacy).toBe(301);
+    expect(response.headers()['location'], legacy).toContain(href);
+  }
+  expect(
+    (await request.get('/maplestory/items/etc/monster-drops')).status(),
+  ).toBe(200);
+  expect(
+    (await request.get('/maplestory/items/etc/unknown-00000000')).status(),
+  ).toBe(404);
+  await items.goto('/maplestory/gms-v83/items/use/potions-and-food');
+  const alternateHref = await items
+    .itemAction('Native Bloom')
+    .getAttribute('href');
+  if (alternateHref === null)
+    throw new Error('Alternate item destination missing');
+  const alternateId = alternateHref.slice(-8);
+  const alternate = await request.get(
+    `/gms-v83/maplestory-item/consume/old-draught/${alternateId}`,
+    { maxRedirects: 0 },
+  );
+  expect(alternate.status()).toBe(301);
+  expect(alternate.headers()['location']).toContain(alternateHref);
+});
+
 test('Item detail shortens monster lists beyond the limit and expands on request', async ({
   page,
 }) => {
