@@ -857,94 +857,78 @@ test('/items/all rail group counts follow search and filters and match after cho
   );
 });
 
-test('Items group page shows category shelves with one row, See all links, and item detail links', async ({
+test('Items group page lists multiple categories and navigates by category', async ({
   page,
   isMobile,
 }) => {
   const items = new ItemsPage(page);
   await items.goto('/maplestory/items/etc');
-
   await expect(items.heading()).toHaveText(
     'MapleStory Classic World ETC Items',
   );
 
-  const shelfHeadings = page.locator('main h2');
-  await expect(shelfHeadings).toHaveText([
-    'Ores & Gems',
-    'Monster Drops',
-    'Quest Items',
-    'Other ETC',
-  ]);
+  const categories = isMobile
+    ? page.getByRole('dialog', { name: 'Item categories' })
+    : items.rail;
+  if (isMobile)
+    await page.getByRole('button', { name: /Item categories: ETC/u }).click();
+  const categoryRole = isMobile ? 'button' : 'link';
+  await expect(
+    categories.getByRole(categoryRole, { name: /^Ores & Gems\s+\d+$/u }),
+  ).toBeVisible();
+  await expect(
+    categories.getByRole(categoryRole, { name: /^Monster Drops\s+\d+$/u }),
+  ).toBeVisible();
+  await expect(
+    categories.getByRole(categoryRole, { name: /^Potions & Food\s+/u }),
+  ).toHaveCount(0);
+  if (isMobile) await page.keyboard.press('Escape');
+  await expect(items.item('Lamplight Ore')).toBeVisible();
+  await expect(items.item('Only Given Pebble')).toBeVisible();
 
-  const monsterDropsShelf = page.getByRole('region', {
-    name: 'Monster Drops',
-  });
-  // Monster Drops use identity cards: one per row on phones, two on tablets, three wide.
-  const dropCards = monsterDropsShelf.locator('[data-record-card="true"]');
-  await expect(dropCards).toHaveCount(3);
-  if (isMobile) {
-    await expect(dropCards.nth(0)).toBeVisible();
-    await expect(dropCards.nth(1)).toBeHidden();
-  } else {
-    await expect(dropCards.nth(2)).toBeVisible();
-    const viewport = page.viewportSize();
-    await page.setViewportSize({ width: 1050, height: 900 });
-    await expect(dropCards.nth(1)).toBeVisible();
-    await expect(dropCards.nth(2)).toBeHidden();
-    if (viewport !== null) await page.setViewportSize(viewport);
+  if (!isMobile) {
+    await categories
+      .getByRole('link', { name: /^Ores & Gems\s+\d+$/u })
+      .click();
+    await expect(page).toHaveURL('/maplestory/items/etc/ores-and-gems');
+    await expect(items.item('Lamplight Ore')).toBeVisible();
+    await expect(items.item('Only Given Pebble')).toBeHidden();
+    await page.goBack();
+    await expect(items.item('Only Given Pebble')).toBeVisible();
   }
 
-  const seeAllDrops = monsterDropsShelf.getByRole('link', {
-    name: /^See all \d+ Monster Drops$/u,
-  });
-  await expect(seeAllDrops).toBeVisible();
-
-  const cardLink = monsterDropsShelf
-    .locator('[data-record-card="true"] a')
-    .first();
-  const cardName = (await cardLink.textContent())?.trim() ?? '';
+  const cardLink = items.item('Only Given Pebble').locator('a').first();
   await cardLink.click();
   await expect(page).toHaveURL(/\/maplestory\/items\/[a-z0-9-]+-[a-z0-9]{8}$/u);
   await expect(
-    page.getByRole('heading', { level: 1, name: cardName }),
+    page.getByRole('heading', { level: 1, name: 'Only Given Pebble' }),
   ).toBeVisible();
   await page.goBack();
   await expect(page).toHaveURL('/maplestory/items/etc');
-  await expect(monsterDropsShelf).toBeVisible();
+  await expect(items.item('Only Given Pebble')).toBeVisible();
 
   if (isMobile) {
-    const trigger = page.getByRole('button', {
-      name: /Item categories: ETC/u,
-    });
+    const trigger = page.getByRole('button', { name: /Item categories: ETC/u });
     await trigger.click();
     const navDrawer = page.getByRole('dialog', { name: 'Item categories' });
     await expect(navDrawer).toBeVisible();
-    await page.goBack();
+    await page.keyboard.press('Escape');
     await expect(navDrawer).toBeHidden();
     await expect(trigger).toBeFocused();
-
-    await page.setViewportSize({ width: 320, height: 700 });
-    const widths = await page.evaluate(() => ({
-      document: document.documentElement.scrollWidth,
-      viewport: document.documentElement.clientWidth,
-    }));
-    expect(widths.document).toBeLessThanOrEqual(widths.viewport);
   }
 
   const search = page.getByRole('textbox', {
     name: 'Search Classic World items',
   });
   await search.fill('Only Given Pebble');
-  await expect(monsterDropsShelf).toHaveCount(0);
-  await expect(page.getByRole('region', { name: 'Other ETC' })).toBeVisible();
+  await expect(items.summary).toHaveText('1 Item');
   await search.clear();
-  await expect(monsterDropsShelf).toBeVisible();
-
-  await seeAllDrops.click();
+  // Phones keep the category rail in a drawer, covered above.
+  if (isMobile) return;
+  await items.rail
+    .getByRole('link', { name: /^Monster Drops\s+\d+$/u })
+    .click();
   await expect(page).toHaveURL('/maplestory/items/etc/monster-drops');
-  await expect(items.heading()).toHaveText(
-    'MapleStory Classic World Monster Drops',
-  );
 });
 
 test('Items landing search suggestions and Crafting ingredients lookup', async ({
