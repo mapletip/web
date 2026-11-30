@@ -32,6 +32,9 @@ interface ItemPetTarget {
 
 export type ItemRow = {
   readonly sourceId: string;
+  readonly key: string;
+  readonly publicId: string;
+  readonly slug: string;
   readonly itemClass: ItemBrowseClass;
   readonly name?: string;
   readonly icon?: string;
@@ -153,6 +156,9 @@ export function projectItemBrowseRows(
     if (name === undefined) return [];
     const row: WritableItemRow = {
       sourceId: record.sourceId,
+      key: record.key,
+      publicId: record.publicId,
+      slug: record.slug,
       itemClass: record.itemClass,
       name,
     };

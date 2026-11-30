@@ -1,9 +1,9 @@
 /**
  * One-shot loader shared by all Items browse routes.
  *
- * Reads one build's verified Item browse roster via MAPLEKIT_RELEASE exactly like
- * the Monster loader, behind the shared load boundary; no cache, retry or
- * fallback.
+ * Reads one build's verified Item browse roster via MAPLEKIT_RELEASE. The
+ * immutable build projection is shared by browse and detail routes through
+ * the browse layout loader.
  */
 import { getItemBrowse, type ItemBrowseCoverage } from '@mapletip/data/items';
 

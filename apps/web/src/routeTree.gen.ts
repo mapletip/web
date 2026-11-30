@@ -18,6 +18,7 @@ import { Route as MaplestoryChar123BuildIdChar125MapsBrowseRouteImport } from '.
 import { Route as MaplestoryChar123BuildIdChar125MonstersIndexRouteImport } from './routes/maplestory/{-$buildId}/monsters/index'
 import { Route as MaplestoryChar123BuildIdChar125MonstersSlugIdRouteImport } from './routes/maplestory/{-$buildId}/monsters/$slugId'
 import { Route as MaplestoryChar123BuildIdChar125ItemsBrowseIndexRouteImport } from './routes/maplestory/{-$buildId}/items/_browse/index'
+import { Route as MaplestoryChar123BuildIdChar125ItemsBrowseSlugIdRouteImport } from './routes/maplestory/{-$buildId}/items/_browse/$slugId'
 import { Route as MaplestoryChar123BuildIdChar125ItemsBrowseAllRouteImport } from './routes/maplestory/{-$buildId}/items/_browse/all'
 import { Route as MaplestoryChar123BuildIdChar125MapsBrowseIndexRouteImport } from './routes/maplestory/{-$buildId}/maps/_browse/index'
 import { Route as MaplestoryChar123BuildIdChar125ItemsBrowseCashChar123KindChar125RouteImport } from './routes/maplestory/{-$buildId}/items/_browse/cash/{-$kind}'
@@ -75,6 +76,12 @@ const MaplestoryChar123BuildIdChar125ItemsBrowseIndexRoute =
   MaplestoryChar123BuildIdChar125ItemsBrowseIndexRouteImport.update({
     id: '/',
     path: '/',
+    getParentRoute: () => MaplestoryChar123BuildIdChar125ItemsBrowseRoute,
+  } as any)
+const MaplestoryChar123BuildIdChar125ItemsBrowseSlugIdRoute =
+  MaplestoryChar123BuildIdChar125ItemsBrowseSlugIdRouteImport.update({
+    id: '/$slugId',
+    path: '/$slugId',
     getParentRoute: () => MaplestoryChar123BuildIdChar125ItemsBrowseRoute,
   } as any)
 const MaplestoryChar123BuildIdChar125ItemsBrowseAllRoute =
@@ -139,6 +146,7 @@ export interface FileRoutesByFullPath {
   '/maplestory/{-$buildId}/maps': typeof MaplestoryChar123BuildIdChar125MapsBrowseRouteWithChildren
   '/maplestory/{-$buildId}/monsters/$slugId': typeof MaplestoryChar123BuildIdChar125MonstersSlugIdRoute
   '/maplestory/{-$buildId}/monsters/': typeof MaplestoryChar123BuildIdChar125MonstersIndexRoute
+  '/maplestory/{-$buildId}/items/$slugId': typeof MaplestoryChar123BuildIdChar125ItemsBrowseSlugIdRoute
   '/maplestory/{-$buildId}/items/all': typeof MaplestoryChar123BuildIdChar125ItemsBrowseAllRoute
   '/maplestory/{-$buildId}/items/': typeof MaplestoryChar123BuildIdChar125ItemsBrowseIndexRoute
   '/maplestory/{-$buildId}/maps/': typeof MaplestoryChar123BuildIdChar125MapsBrowseIndexRoute
@@ -155,6 +163,7 @@ export interface FileRoutesByTo {
   '/maplestory/{-$buildId}/maps/$slugId': typeof MaplestoryChar123BuildIdChar125MapsSlugIdRoute
   '/maplestory/{-$buildId}/monsters/$slugId': typeof MaplestoryChar123BuildIdChar125MonstersSlugIdRoute
   '/maplestory/{-$buildId}/monsters': typeof MaplestoryChar123BuildIdChar125MonstersIndexRoute
+  '/maplestory/{-$buildId}/items/$slugId': typeof MaplestoryChar123BuildIdChar125ItemsBrowseSlugIdRoute
   '/maplestory/{-$buildId}/items/all': typeof MaplestoryChar123BuildIdChar125ItemsBrowseAllRoute
   '/maplestory/{-$buildId}/items': typeof MaplestoryChar123BuildIdChar125ItemsBrowseIndexRoute
   '/maplestory/{-$buildId}/maps': typeof MaplestoryChar123BuildIdChar125MapsBrowseIndexRoute
@@ -174,6 +183,7 @@ export interface FileRoutesById {
   '/maplestory/{-$buildId}/maps/_browse': typeof MaplestoryChar123BuildIdChar125MapsBrowseRouteWithChildren
   '/maplestory/{-$buildId}/monsters/$slugId': typeof MaplestoryChar123BuildIdChar125MonstersSlugIdRoute
   '/maplestory/{-$buildId}/monsters/': typeof MaplestoryChar123BuildIdChar125MonstersIndexRoute
+  '/maplestory/{-$buildId}/items/_browse/$slugId': typeof MaplestoryChar123BuildIdChar125ItemsBrowseSlugIdRoute
   '/maplestory/{-$buildId}/items/_browse/all': typeof MaplestoryChar123BuildIdChar125ItemsBrowseAllRoute
   '/maplestory/{-$buildId}/items/_browse/': typeof MaplestoryChar123BuildIdChar125ItemsBrowseIndexRoute
   '/maplestory/{-$buildId}/maps/_browse/': typeof MaplestoryChar123BuildIdChar125MapsBrowseIndexRoute
@@ -194,6 +204,7 @@ export interface FileRouteTypes {
     | '/maplestory/{-$buildId}/maps'
     | '/maplestory/{-$buildId}/monsters/$slugId'
     | '/maplestory/{-$buildId}/monsters/'
+    | '/maplestory/{-$buildId}/items/$slugId'
     | '/maplestory/{-$buildId}/items/all'
     | '/maplestory/{-$buildId}/items/'
     | '/maplestory/{-$buildId}/maps/'
@@ -210,6 +221,7 @@ export interface FileRouteTypes {
     | '/maplestory/{-$buildId}/maps/$slugId'
     | '/maplestory/{-$buildId}/monsters/$slugId'
     | '/maplestory/{-$buildId}/monsters'
+    | '/maplestory/{-$buildId}/items/$slugId'
     | '/maplestory/{-$buildId}/items/all'
     | '/maplestory/{-$buildId}/items'
     | '/maplestory/{-$buildId}/maps'
@@ -228,6 +240,7 @@ export interface FileRouteTypes {
     | '/maplestory/{-$buildId}/maps/_browse'
     | '/maplestory/{-$buildId}/monsters/$slugId'
     | '/maplestory/{-$buildId}/monsters/'
+    | '/maplestory/{-$buildId}/items/_browse/$slugId'
     | '/maplestory/{-$buildId}/items/_browse/all'
     | '/maplestory/{-$buildId}/items/_browse/'
     | '/maplestory/{-$buildId}/maps/_browse/'
@@ -314,6 +327,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MaplestoryChar123BuildIdChar125ItemsBrowseIndexRouteImport
       parentRoute: typeof MaplestoryChar123BuildIdChar125ItemsBrowseRoute
     }
+    '/maplestory/{-$buildId}/items/_browse/$slugId': {
+      id: '/maplestory/{-$buildId}/items/_browse/$slugId'
+      path: '/$slugId'
+      fullPath: '/maplestory/{-$buildId}/items/$slugId'
+      preLoaderRoute: typeof MaplestoryChar123BuildIdChar125ItemsBrowseSlugIdRouteImport
+      parentRoute: typeof MaplestoryChar123BuildIdChar125ItemsBrowseRoute
+    }
     '/maplestory/{-$buildId}/items/_browse/all': {
       id: '/maplestory/{-$buildId}/items/_browse/all'
       path: '/all'
@@ -367,6 +387,7 @@ declare module '@tanstack/react-router' {
 }
 
 interface MaplestoryChar123BuildIdChar125ItemsBrowseRouteChildren {
+  MaplestoryChar123BuildIdChar125ItemsBrowseSlugIdRoute: typeof MaplestoryChar123BuildIdChar125ItemsBrowseSlugIdRoute
   MaplestoryChar123BuildIdChar125ItemsBrowseAllRoute: typeof MaplestoryChar123BuildIdChar125ItemsBrowseAllRoute
   MaplestoryChar123BuildIdChar125ItemsBrowseIndexRoute: typeof MaplestoryChar123BuildIdChar125ItemsBrowseIndexRoute
   MaplestoryChar123BuildIdChar125ItemsBrowseCashChar123KindChar125Route: typeof MaplestoryChar123BuildIdChar125ItemsBrowseCashChar123KindChar125Route
@@ -377,6 +398,8 @@ interface MaplestoryChar123BuildIdChar125ItemsBrowseRouteChildren {
 
 const MaplestoryChar123BuildIdChar125ItemsBrowseRouteChildren: MaplestoryChar123BuildIdChar125ItemsBrowseRouteChildren =
   {
+    MaplestoryChar123BuildIdChar125ItemsBrowseSlugIdRoute:
+      MaplestoryChar123BuildIdChar125ItemsBrowseSlugIdRoute,
     MaplestoryChar123BuildIdChar125ItemsBrowseAllRoute:
       MaplestoryChar123BuildIdChar125ItemsBrowseAllRoute,
     MaplestoryChar123BuildIdChar125ItemsBrowseIndexRoute:
