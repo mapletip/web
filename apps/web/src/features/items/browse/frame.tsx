@@ -142,9 +142,6 @@ export function itemPrimaryFact({
   );
   const categoryLead = category?.card?.lead(record);
   if (categoryLead !== undefined) return categoryLead;
-  if (record.attack !== undefined) {
-    return `+${numberFormat.format(record.attack)} attack`;
-  }
   if (record.success !== undefined) {
     return `${numberFormat.format(record.success)}% success`;
   }
