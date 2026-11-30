@@ -6,6 +6,42 @@ import { ItemsPage } from './page/items-page';
 const SCROLLS = '/maplestory/items/use/scrolls';
 const OTHER_USE = '/maplestory/items/use/other-use';
 
+test('identical items share a card and each version has a linked detail page', async ({
+  page,
+}) => {
+  const items = new ItemsPage(page);
+  await items.goto(
+    '/maplestory/items/use/potions-and-food?q=Silverleaf%20Draught',
+  );
+  await expect(items.summary).toHaveText('1 Item');
+  const card = page
+    .locator('[data-record-card]')
+    .filter({ has: items.item('Silverleaf Draught') });
+  await expect(card).toContainText('2 versions');
+  await items.itemAction('Silverleaf Draught').click();
+  const versions = page.getByRole('region', { name: 'Versions' });
+  await expect(versions).toContainText('Quest reward');
+  await expect(versions.locator('li[aria-current="true"]')).toContainText(
+    'Version 1',
+  );
+  const firstUrl = page.url();
+  await versions
+    .getByRole('link', { name: /Version 2.*No known quest reward/u })
+    .click();
+  await expect(page).not.toHaveURL(firstUrl);
+  await expect(versions).toContainText('No known quest reward');
+  await expect(versions.locator('li[aria-current="true"]')).toContainText(
+    'Version 2',
+  );
+  const secondUrl = page.url();
+  await page.goto(secondUrl);
+  await expect(page.getByRole('region', { name: 'Versions' })).toBeVisible();
+  await page.goBack();
+  await expect(page).toHaveURL(firstUrl);
+  await page.goBack();
+  await expect(page).toHaveURL(/potions-and-food\?q=Silverleaf/u);
+});
+
 test('a scroll tier opens that scroll detail page and Back returns to Scrolls', async ({
   page,
 }) => {

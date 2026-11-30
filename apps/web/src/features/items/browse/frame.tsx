@@ -33,6 +33,7 @@ import type { ItemKind } from '../kinds/types';
 import { MesoAmount } from '../shared';
 
 import { formatFullness } from './fullness';
+import { groupItemRows } from './identical-items';
 import { itemCardColumns, renderItemCard } from './item-card';
 import { ItemsGroupShelves } from './ItemsGroupPage';
 import { numberFormat } from './number-format';
@@ -334,16 +335,26 @@ export function ItemFrame({
   );
   const displayedRows = useMemo(
     () =>
-      kind?.card?.group?.({
-        rows: rows.filter((row) => row.kind === kind.id),
-        coverage,
-        relations,
-      }) ?? rows,
-    [kind, rows, coverage, relations],
+      groupItemRows({
+        rows,
+        kinds: ITEM_KINDS,
+        context: {
+          coverage,
+          relations,
+          ...(descriptions === undefined ? {} : { descriptions }),
+          ...(scrollTargetIcons === undefined ? {} : { scrollTargetIcons }),
+        },
+      }).filter((row) => kind === undefined || row.kind === kind.id),
+    [kind, rows, coverage, relations, descriptions, scrollTargetIcons],
   );
   const facets = useMemo(() => {
     if (!all)
-      return categoryFacets({ rows: displayedRows, kind, coverage, relations });
+      return categoryFacets({
+        rows: displayedRows,
+        kind,
+        coverage,
+        relations,
+      });
     return [
       ...ALL_FACETS.filter(
         (facet) =>

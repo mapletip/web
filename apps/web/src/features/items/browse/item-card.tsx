@@ -71,6 +71,21 @@ export function renderItemCard({
   ) : (
     fact
   );
+  const versionNote =
+    record.versions === undefined
+      ? undefined
+      : `${record.versions.length} versions`;
+  let secondaryWithVersions = secondary;
+  if (versionNote !== undefined) {
+    secondaryWithVersions =
+      secondary === undefined ? (
+        versionNote
+      ) : (
+        <>
+          {secondary} · {versionNote}
+        </>
+      );
+  }
   const footer = card?.footer?.(record, context);
   const media = card?.media?.(record, context) ?? (
     <Thumbnail
@@ -99,7 +114,9 @@ export function renderItemCard({
     return (
       <RecordCard
         layout="quietIdentity"
-        {...(secondary === undefined ? {} : { leadLine: secondary })}
+        {...(secondaryWithVersions === undefined
+          ? {}
+          : { leadLine: secondaryWithVersions })}
         {...(card?.inlineLabels === undefined
           ? {}
           : { inlineLabels: card.inlineLabels(record, context) })}
@@ -118,7 +135,9 @@ export function renderItemCard({
     return (
       <RecordCard
         layout="identity"
-        {...(secondary === undefined ? {} : { leadLine: secondary })}
+        {...(secondaryWithVersions === undefined
+          ? {}
+          : { leadLine: secondaryWithVersions })}
         {...(facts === undefined ? {} : { facts })}
         {...shared}
       />
@@ -128,7 +147,9 @@ export function renderItemCard({
     <RecordCard
       layout="compactMediaAside"
       {...(value === undefined ? {} : { value })}
-      {...(secondary === undefined ? {} : { secondaryLine: secondary })}
+      {...(secondaryWithVersions === undefined
+        ? {}
+        : { secondaryLine: secondaryWithVersions })}
       {...(card?.secondaryLineClamp === undefined
         ? {}
         : { secondaryLineClamp: card.secondaryLineClamp })}
