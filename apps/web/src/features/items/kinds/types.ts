@@ -2,8 +2,10 @@ import type {
   BrowseSortOption,
   FacetDefinition,
   QueryFieldDefinition,
+  RecordFact,
 } from '@mapletip/component-library';
 import type { ItemBrowseCoverage } from '@mapletip/data/items';
+import type { ReactNode } from 'react';
 
 import type { CategorizedItemRow, ItemRow } from '../browse/project';
 import type {
@@ -17,8 +19,12 @@ export interface ItemCardContext {
 }
 
 export interface ItemCardDescription {
-  readonly layout?: 'picture' | 'short';
-  readonly lead: (row: ItemRow, context: ItemCardContext) => string | undefined;
+  readonly layout?: 'picture' | 'short' | 'identity';
+  readonly lead: (row: ItemRow, context: ItemCardContext) => ReactNode;
+  readonly facts?: (
+    row: ItemRow,
+    context: ItemCardContext,
+  ) => readonly RecordFact[];
   /** Facets for the category page, given only this category's rows. */
   readonly facets?: (
     context: ItemCardContext & { readonly rows: readonly CategorizedItemRow[] },
@@ -27,6 +33,7 @@ export interface ItemCardDescription {
     context: ItemCardContext,
   ) => readonly QueryFieldDefinition<CategorizedItemRow>[];
   readonly sortOptions?: readonly BrowseSortOption[];
+  readonly defaultSort?: BrowseSortOption;
 }
 
 export interface ItemKind {
