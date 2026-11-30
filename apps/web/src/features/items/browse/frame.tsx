@@ -2,8 +2,6 @@ import { Stack, Title } from '@mantine/core';
 import {
   DrillDownNav,
   FacetedBrowser,
-  RecordCard,
-  Thumbnail,
   type BrowseState,
   type DrillDownNode,
   type DrawerOpenedChangeDetails,
@@ -11,30 +9,27 @@ import {
   type QueryFieldDefinition,
   type StateChangeDetails,
 } from '@mapletip/component-library';
-import { itemIconUrl, type ItemBrowseCoverage } from '@mapletip/data/items';
+import type { ItemBrowseCoverage } from '@mapletip/data/items';
 import { Link, useRouter } from '@tanstack/react-router';
 import { useCallback, useMemo, type ReactNode } from 'react';
 
 import { BrowsePageShell } from '@/components/BrowsePageShell';
-import { recordCardLinkRenderer } from '@/components/RouterLinks';
-import { BUILDS, MAPLEKIT_RELEASE, type BuildId } from '@/config/maplekit';
+import { BUILDS, type BuildId } from '@/config/maplekit';
 import type { BrowseSearch } from '@/features/browse/search-params';
 import {
   useBrowseUrlState,
   type OnSearchChangeOptions,
 } from '@/features/browse/useBrowseUrlState';
 import { browseOverlayOptions } from '@/features/browse-overlay/browseOverlay';
-import {
-  buildRecordDetailPath,
-  canonicalBuildParam,
-  DetailBreadcrumbs,
-} from '@/features/detail';
+import { canonicalBuildParam, DetailBreadcrumbs } from '@/features/detail';
 import { useRouteOverlay } from '@/features/route-overlay/useRouteOverlay';
 
 import { ITEM_KINDS } from '../kinds';
 import type { ItemKind } from '../kinds/types';
 import { formatBuff, MesoAmount } from '../shared';
 
+import { ITEM_CARD_COLUMNS, renderItemCard } from './item-card';
+import { ItemsGroupShelves } from './ItemsGroupPage';
 import {
   ITEM_GROUPS,
   ITEM_GROUP_ROUTES,
@@ -59,11 +54,7 @@ interface ItemFrameProps {
 }
 
 const SUMMARY_NOUN = { one: 'Item', other: 'Items' } as const;
-const CARD_COLUMNS = { base: 2, md: 4, lg: 5 } as const;
 const ITEM_PAGE_SIZE_OPTIONS = [50] as const;
-const KIND_LABELS: ReadonlyMap<string, string> = new Map(
-  ITEM_KINDS.map((entry) => [entry.id, entry.label]),
-);
 const numberFormat = new Intl.NumberFormat('en-US');
 
 const CATEGORY_QUERY_FIELDS: readonly QueryFieldDefinition<CategorizedItemRow>[] =
@@ -189,7 +180,8 @@ export function itemPrimaryFact({
   return undefined;
 }
 
-function itemNavigationTree({
+/** Build the DrillDownNav tree for Items pages with non-empty categories in rail order. */
+export function itemNavigationTree({
   buildId,
   nonEmptyKinds,
   currentId,
@@ -399,39 +391,32 @@ export function ItemFrame({
         summaryMode="total"
         summaryNoun={SUMMARY_NOUN}
         pageSizeOptions={ITEM_PAGE_SIZE_OPTIONS}
-        presentation="cards"
-        cardColumns={CARD_COLUMNS}
-        renderCard={(record) => {
-          const secondaryLine = all ? itemPrimaryFact({ record }) : undefined;
-          return (
-            <RecordCard
-              layout="picture"
-              title={record.name}
-              leadLine={KIND_LABELS.get(record.kind)}
-              {...(secondaryLine === undefined ? {} : { secondaryLine })}
-              media={
-                <Thumbnail
-                  src={
-                    record.icon === undefined
-                      ? undefined
-                      : itemIconUrl(MAPLEKIT_RELEASE.baseUrl, record.icon)
-                  }
-                  size={80}
-                  magnify={2}
+        {...(group !== undefined && kind === undefined
+          ? {
+              presentation: 'custom' as const,
+              showPagination: false,
+              renderResults: ({
+                matchingRecords,
+              }: {
+                matchingRecords: readonly CategorizedItemRow[];
+              }) => (
+                <ItemsGroupShelves
+                  buildId={buildId}
+                  group={group}
+                  records={matchingRecords}
                 />
-              }
-              destination={{
-                href: buildRecordDetailPath(
-                  'items',
-                  record.slug,
-                  record.publicId,
+              ),
+            }
+          : {
+              presentation: 'cards' as const,
+              cardColumns: ITEM_CARD_COLUMNS,
+              renderCard: (record: CategorizedItemRow) =>
+                renderItemCard({
+                  record,
                   buildId,
-                ),
-              }}
-              renderLink={recordCardLinkRenderer}
-            />
-          );
-        }}
+                  secondaryLine: all ? itemPrimaryFact({ record }) : undefined,
+                }),
+            })}
         state={browseState}
         onStateChange={onStateChange}
         drawerOpened={overlay.overlay?.type === 'filters'}
