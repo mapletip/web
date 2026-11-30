@@ -4,7 +4,7 @@ import {
   createMemoryHistory,
   createRouter,
 } from '@tanstack/react-router';
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
 import { routeTree } from '@/routeTree.gen';
@@ -194,5 +194,39 @@ describe('ItemDetail', () => {
     expect(container.textContent).not.toContain('#');
     expect(container.textContent).not.toContain('\\n');
     expect(screen.getByText('Double-click')).toHaveStyle({ fontWeight: '600' });
+  });
+
+  it('names monster drop sources on one plain line with linked labels', () => {
+    renderDetail(row(), {
+      monsters: {
+        status: 'ready',
+        items: [
+          {
+            key: 'monster:field-hop',
+            name: 'Field Hop',
+            levelText: 'Lv. 12',
+            sources: [
+              {
+                label: 'VOD',
+                href: 'https://video.example/watch?v=fixture&t=95s',
+              },
+              { label: 'Screenshot' },
+            ],
+          },
+        ],
+      },
+    });
+
+    const monsterSection = screen.getByRole('region', {
+      name: /Dropped by monsters/u,
+    });
+    const vodLink = within(monsterSection).getByRole('link', { name: 'VOD' });
+    expect(vodLink.closest('p')).toHaveTextContent('Sources: VOD, Screenshot.');
+    expect(vodLink).toHaveAttribute(
+      'href',
+      'https://video.example/watch?v=fixture&t=95s',
+    );
+    expect(vodLink).toHaveAttribute('target', '_blank');
+    expect(vodLink).toHaveAttribute('rel', 'noopener noreferrer');
   });
 });
