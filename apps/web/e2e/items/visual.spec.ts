@@ -73,6 +73,8 @@ const PROJECTILES = '/maplestory/items/use/throwing-stars';
 const MONSTER_CARDS = '/maplestory/gms-v83/items/use/monster-cards';
 const QUEST_ITEMS = '/maplestory/items/etc/quest-items';
 const MONSTER_DROPS = '/maplestory/items/etc/monster-drops';
+const OTHER_USE = '/maplestory/items/use/other-use';
+const PET_FOOD = '/maplestory/items/cash/pet-food';
 
 test('desktop Items monster drops', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1100 });
@@ -216,6 +218,37 @@ test('desktop Items potions filtered', async ({ page }) => {
   await effect.getByRole('checkbox', { name: /^Buffs \(/u }).click();
   await expect(page.getByText('3 Items', { exact: true })).toBeVisible();
   await expect(page).toHaveScreenshot('desktop-items-potions-filtered.png');
+});
+
+test('desktop Items text', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 1100 });
+  await page.goto(OTHER_USE);
+  await browseReady(page);
+  await expect(
+    page.locator('[data-record-card-layout="compactMediaAside"]').first(),
+  ).toBeVisible();
+  await expect(page).toHaveScreenshot('desktop-items-text.png');
+});
+
+test('mobile Items text types', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 1100 });
+  await page.goto(OTHER_USE);
+  await browseReady(page);
+  await page.getByRole('button', { name: /Type/u }).click();
+  const drawer = page.getByRole('dialog');
+  await drawer.getByRole('checkbox', { name: /^Return scrolls \(/u }).click();
+  await drawer.getByRole('button', { name: /^Show /u }).click();
+  await expect(page.getByText('1 Item', { exact: true }).first()).toBeVisible();
+  await expect(page.getByText('Plain Use Item')).toBeHidden();
+  await expect(page).toHaveScreenshot('mobile-items-text.png');
+});
+
+test('desktop Items pet food', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 1100 });
+  await page.goto(PET_FOOD);
+  await browseReady(page);
+  await expect(page.getByText('Restores 30 fullness')).toBeVisible();
+  await expect(page).toHaveScreenshot('desktop-items-pet-food.png');
 });
 
 test('desktop Items chairs', async ({ page }) => {

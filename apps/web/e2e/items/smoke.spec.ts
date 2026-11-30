@@ -4,6 +4,7 @@ import { expect, test } from '../fixtures';
 import { ItemsPage } from './page/items-page';
 
 const SCROLLS = '/maplestory/items/use/scrolls';
+const OTHER_USE = '/maplestory/items/use/other-use';
 
 test('a scroll tier opens that scroll detail page and Back returns to Scrolls', async ({
   page,
@@ -92,6 +93,35 @@ test('a scroll family matches the full name of any tier', async ({ page }) => {
   await items.goto(`${SCROLLS}?q=Lesser%20Practice%20Sword%20Scroll`);
   await expect(items.summary).toHaveText('1 Item');
   await expect(items.item('One Handed Sword')).toBeVisible();
+});
+
+test('Other Use Type filter keeps untyped items when cleared', async ({
+  page,
+  isMobile,
+}) => {
+  const items = new ItemsPage(page);
+  await items.goto(OTHER_USE);
+  const initialSummary = (await items.summary.textContent()) ?? '';
+  const allCount = Number(initialSummary.match(/^(\d+)/u)?.[1]);
+  expect(allCount).toBeGreaterThan(1);
+
+  if (isMobile) {
+    await page.getByRole('button', { name: /Type/u }).click();
+    const drawer = page.getByRole('dialog');
+    await drawer.getByRole('checkbox', { name: /^Return scrolls \(/u }).click();
+    await drawer.getByRole('button', { name: /^Show /u }).click();
+  } else {
+    const type = page.getByRole('group', { name: 'Type' });
+    await type.getByRole('checkbox', { name: /^Return scrolls \(/u }).click();
+  }
+  await expect(items.summary).toHaveText('1 Item');
+  await expect(items.item('Plain Use Item')).toBeHidden();
+
+  await page
+    .getByRole('button', { name: 'Remove Type: Return scrolls' })
+    .click();
+  await expect(items.summary).toHaveText(`${allCount} Items`);
+  await expect(items.item('Plain Use Item')).toBeVisible();
 });
 const POTIONS = '/maplestory/items/use/potions-and-food';
 const PROJECTILES = '/maplestory/items/use/throwing-stars';

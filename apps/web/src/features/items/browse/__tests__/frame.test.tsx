@@ -174,13 +174,17 @@ describe('itemPrimaryFact', () => {
   it('falls back to remaining published facts using MesoAmount for sell price and returns undefined when none exist', () => {
     expect(
       itemPrimaryFact({
-        record: makeRow({ level: 30, sellPrice: 35 }),
+        record: makeRow({ kind: 'potions-and-food', level: 30, sellPrice: 35 }),
       }),
     ).toBe('Requires level 30');
 
     expect(
       itemPrimaryFact({
-        record: makeRow({ maxStack: 100, sellPrice: 35 }),
+        record: makeRow({
+          kind: 'potions-and-food',
+          maxStack: 100,
+          sellPrice: 35,
+        }),
       }),
     ).toBe('Stacks to 100');
 
