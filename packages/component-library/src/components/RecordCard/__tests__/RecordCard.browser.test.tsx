@@ -8,6 +8,41 @@ import '@/styles.css';
 import { RecordCard } from '@/components/RecordCard';
 
 describe('RecordCard stretched link in the browser', () => {
+  it('uses one keyboard link for a quiet identity card and hides decorative icons', async () => {
+    await render(
+      <MantineProvider
+        theme={theme}
+        cssVariablesResolver={cssVariablesResolver}
+        forceColorScheme="dark"
+      >
+        <RecordCard
+          layout="quietIdentity"
+          title="Copper Compass"
+          leadLine="35 coins"
+          inlineLabels={[
+            {
+              id: 'task',
+              icon: <span>★</span>,
+              label: 'Used in tasks',
+              tone: 'brand',
+            },
+          ]}
+          detailLine="Found in the meadow"
+          destination={{ href: '#copper-compass' }}
+        />
+      </MantineProvider>,
+    );
+    const link = page.getByRole('link', { name: 'Copper Compass' });
+    expect(
+      document.querySelectorAll('[data-record-card-layout="quietIdentity"] a'),
+    ).toHaveLength(1);
+    expect(
+      page.getByText('★').element().parentElement?.getAttribute('aria-hidden'),
+    ).toBe('true');
+    link.element().focus();
+    await userEvent.keyboard('{Enter}');
+    expect(window.location.hash).toBe('#copper-compass');
+  });
   it('keeps picture media height and long titles within a narrow card', async () => {
     await render(
       <MantineProvider

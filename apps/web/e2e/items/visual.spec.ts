@@ -77,7 +77,7 @@ test('desktop Items monster drops', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1100 });
   await new ItemsPage(page).goto(MONSTER_DROPS);
   await expect(
-    page.locator('[data-record-card-layout="identity"]').first(),
+    page.locator('[data-record-card-layout="quietIdentity"]').first(),
   ).toBeVisible();
   await expect(page).toHaveScreenshot('desktop-items-drops.png');
 });
@@ -86,7 +86,7 @@ test('mobile Items monster drops', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 1600 });
   await new ItemsPage(page).goto(MONSTER_DROPS);
   await expect(
-    page.locator('[data-record-card-layout="identity"]').first(),
+    page.locator('[data-record-card-layout="quietIdentity"]').first(),
   ).toBeVisible();
   await expect(page).toHaveScreenshot('mobile-items-drops.png');
 });
@@ -95,7 +95,7 @@ test('desktop Items ores', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1100 });
   await new ItemsPage(page).goto(ORES);
   await expect(
-    page.locator('[data-record-card-layout="identity"]').first(),
+    page.locator('[data-record-card-layout="quietIdentity"]').first(),
   ).toBeVisible();
   await expect(page.getByText('Lamplight Ore')).toBeVisible();
   await expect(page).toHaveScreenshot('desktop-items-ores.png');
@@ -105,7 +105,7 @@ test('mobile Items ores', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 1600 });
   await new ItemsPage(page).goto(ORES);
   await expect(
-    page.locator('[data-record-card-layout="identity"]').first(),
+    page.locator('[data-record-card-layout="quietIdentity"]').first(),
   ).toBeVisible();
   await expect(page.getByText('Lamplight Ore')).toBeVisible();
   await expect(page).toHaveScreenshot('mobile-items-ores.png');
@@ -288,13 +288,6 @@ test('mobile Items landing', async ({ page }) => {
 test('desktop Items landing suggestions', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1100 });
   await new ItemsPage(page).goto(LANDING);
-  await page.waitForFunction(() => {
-    const main = document.querySelector('main');
-    return (
-      main !== null &&
-      Object.keys(main).some((key) => key.startsWith('__reactProps'))
-    );
-  });
   await page
     .getByRole('combobox', { name: 'Search Classic World items' })
     .fill('Pebble');
