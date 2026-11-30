@@ -5,6 +5,65 @@ import { ItemsPage } from './page/items-page';
 
 const SCROLLS = '/maplestory/items/use/scrolls';
 
+test('Chairs and Cash Shop show published facts and coverage-based facets', async ({
+  page,
+  isMobile,
+}) => {
+  await page.goto('/maplestory/items/setup/chairs');
+  await expect(page.getByText('Amber Seat')).toBeVisible();
+  await expect(page.getByText('+50 HP', { exact: true }).first()).toBeVisible();
+  if (isMobile) {
+    await page.getByRole('button', { name: /Recovery/u }).click();
+    const drawer = page.getByRole('dialog');
+    await drawer.getByRole('checkbox', { name: /^Recovers HP \(/u }).click();
+    await drawer.getByRole('button', { name: /^Show /u }).click();
+  } else {
+    const recovery = page.getByRole('group', { name: 'Recovery' });
+    await expect(
+      recovery.getByRole('checkbox', { name: /^Recovers MP \(/u }),
+    ).toBeVisible();
+    await recovery.getByRole('checkbox', { name: /^Recovers HP \(/u }).click();
+  }
+  await expect(page.getByText('Amber Seat')).toBeVisible();
+  await expect(page.getByText('Blue Seat')).toBeHidden();
+  if (!isMobile) {
+    await page.getByRole('combobox', { name: 'Sort' }).click();
+    await page.getByRole('option', { name: 'Recovery' }).click();
+    await expect(
+      page.locator('[data-record-card-layout="picture"] h3'),
+    ).toContainText(['Green Seat', 'Amber Seat']);
+  }
+
+  await page.goto('/maplestory/items/cash/cash-shop');
+  await expect(page.getByText('120 NX')).toBeVisible();
+  if (isMobile) {
+    await page.getByRole('button', { name: /Cash Shop listing/u }).click();
+    const drawer = page.getByRole('dialog');
+    await drawer.getByRole('checkbox', { name: /^Not listed \(/u }).click();
+    await drawer.getByRole('button', { name: /^Show /u }).click();
+  } else {
+    const listing = page.getByRole('group', { name: 'Cash Shop listing' });
+    await expect(
+      listing.getByRole('checkbox', { name: /^Listed \(/u }),
+    ).toBeVisible();
+    await listing.getByRole('checkbox', { name: /^Not listed \(/u }).click();
+  }
+  await expect(page.getByText('Toy Cape')).toBeVisible();
+  await expect(page.getByText('Pixel Pin')).toBeHidden();
+
+  await page.goto('/maplestory/gms-v83/items/cash/cash-shop');
+  await expect(page.locator('[data-record-card="true"]')).toHaveCount(1);
+  if (isMobile) {
+    await expect(
+      page.getByRole('button', { name: /Cash Shop listing/u }),
+    ).toHaveCount(0);
+  } else {
+    await expect(
+      page.getByRole('group', { name: 'Cash Shop listing' }),
+    ).toHaveCount(0);
+  }
+});
+
 test('Items category is server rendered with metadata and stable addresses', async ({
   page,
   request,

@@ -19,6 +19,7 @@ export interface RenderItemCardOptions {
   readonly record: CategorizedItemRow;
   readonly buildId: BuildId;
   readonly secondaryLine?: ReactNode | undefined;
+  readonly showCategoryLabel?: boolean | undefined;
 }
 
 /** Shared item card renderer used by category pages and cross-category results. */
@@ -26,12 +27,15 @@ export function renderItemCard({
   record,
   buildId,
   secondaryLine,
+  showCategoryLabel = true,
 }: RenderItemCardOptions): ReactElement {
   return (
     <RecordCard
       layout="picture"
       title={record.name}
-      leadLine={ITEM_KIND_LABELS.get(record.kind)}
+      leadLine={
+        showCategoryLabel ? ITEM_KIND_LABELS.get(record.kind) : undefined
+      }
       {...(secondaryLine === undefined ? {} : { secondaryLine })}
       media={
         <Thumbnail
