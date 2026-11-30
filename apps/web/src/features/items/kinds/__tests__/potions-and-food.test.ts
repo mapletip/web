@@ -36,7 +36,11 @@ describe('Potions & Food card', () => {
 
   it('places a combined recovery item under both effect options', () => {
     expect(
-      potionsAndFood.card.facets({ rows: [], coverage: undefined })[0],
+      potionsAndFood.card.facets({
+        rows: [],
+        coverage: undefined,
+        relations: {},
+      })[0],
     ).toMatchObject({
       id: 'recovery-type',
       kind: 'multi-select',
@@ -46,9 +50,11 @@ describe('Potions & Food card', () => {
         { value: 'buff', label: 'Buffs' },
       ],
     });
-    const field = potionsAndFood.card.queryFields.find(
-      (entry) => typeof entry !== 'string' && entry.id === 'recoveryTypes',
-    );
+    const field = potionsAndFood.card
+      .queryFields()
+      .find(
+        (entry) => typeof entry !== 'string' && entry.id === 'recoveryTypes',
+      );
     expect(field).toMatchObject({ id: 'recoveryTypes' });
     if (
       typeof field === 'string' ||
