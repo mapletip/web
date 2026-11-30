@@ -9,6 +9,60 @@ const PROJECTILES = '/maplestory/items/use/throwing-stars';
 const ARROWS = '/maplestory/items/use/arrows';
 const GMS_BULLETS = '/maplestory/gms-v83/items/use/bullets';
 const QUEST_ITEMS = '/maplestory/items/etc/quest-items';
+const MONSTER_DROPS = '/maplestory/items/etc/monster-drops';
+
+test('Monster Drops landing lookup opens Not required sorted by sell price', async ({
+  page,
+  isMobile,
+}) => {
+  const items = new ItemsPage(page);
+  await items.goto('/maplestory/items');
+  const lookup = page.getByRole('link', {
+    name: /^Drops no quest or recipe uses\s+\d+$/u,
+  });
+  const count = Number((await lookup.textContent())?.match(/(\d+)$/u)?.[1]);
+  await lookup.click();
+  await expect(page).toHaveURL(/\/items\/etc\/monster-drops.*dropUses/u);
+  await expect(
+    page.getByText(`${count} Items`, { exact: true }).first(),
+  ).toBeVisible();
+  if (isMobile) {
+    await page.getByRole('button', { name: /Filters/u }).click();
+  }
+  await expect(
+    page
+      .getByRole('group', { name: 'Uses' })
+      .getByRole('checkbox', { name: /^Not required \(/u }),
+  ).toBeChecked();
+  await expect(page).toHaveURL(/sort=sellPrice-desc/u);
+  if (!isMobile) {
+    await expect(page.getByRole('combobox', { name: 'Sort' })).toHaveValue(
+      'Highest sell price',
+    );
+  }
+});
+
+test('Monster Drops mobile filters narrow by Monster', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(!isMobile, 'The mobile drawer is the subject of this journey.');
+  const items = new ItemsPage(page);
+  await items.goto(MONSTER_DROPS);
+  await page.getByRole('button', { name: /Filters/u }).click();
+  const monster = page.getByRole('combobox', { name: 'Monster' });
+  await monster.click();
+  const option = page.getByRole('option').first();
+  const name = await option.textContent();
+  await option.click();
+  await page
+    .getByRole('button', { name: /Show \d+ Classic World items/u })
+    .click();
+  await expect(
+    page.getByRole('button', { name: `Remove Monster: ${name}` }),
+  ).toBeVisible();
+  await expect(items.summary).toBeVisible();
+});
 
 test('Quest Items filters by a named quest, then removes it', async ({
   page,
@@ -676,13 +730,22 @@ test('Items group page lists multiple categories and navigates by category', asy
   await expect(items.item('Only Given Pebble')).toBeVisible();
 
   if (isMobile) {
-    const trigger = page.getByRole('button', { name: /Item categories: ETC/u });
+    const trigger = page.getByRole('button', {
+      name: /Item categories: ETC/u,
+    });
     await trigger.click();
     const navDrawer = page.getByRole('dialog', { name: 'Item categories' });
     await expect(navDrawer).toBeVisible();
-    await page.keyboard.press('Escape');
+    await page.goBack();
     await expect(navDrawer).toBeHidden();
     await expect(trigger).toBeFocused();
+
+    await page.setViewportSize({ width: 320, height: 700 });
+    const widths = await page.evaluate(() => ({
+      document: document.documentElement.scrollWidth,
+      viewport: document.documentElement.clientWidth,
+    }));
+    expect(widths.document).toBeLessThanOrEqual(widths.viewport);
   }
 
   const search = page.getByRole('textbox', {

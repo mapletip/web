@@ -8,6 +8,8 @@ import type { BrowseSearch } from '@/features/browse/search-params';
 import { parseRecordAddress, requireBuildId } from '@/features/detail';
 import { redirectLegacyItem } from '@/features/items/detail/legacy-route';
 
+import { monsterDrops } from '../kinds/monster-drops';
+
 import { ItemFrame } from './frame';
 import type { LoadedItemBrowse } from './load';
 import { itemPageHead, resolveItemKind, type ItemGroup } from './page';
@@ -90,10 +92,10 @@ export function itemGroupRouteOptions<TPath extends GroupRoutePath>({
       }
       const kind = resolveItemKind({ group, slug: params.kind });
       const relations =
-        kind !== undefined && loaderData !== undefined
+        (kind !== undefined || group === 'etc') && loaderData !== undefined
           ? await loadProjectedRelations({
               buildId: requireBuildId(params.buildId),
-              kind,
+              kind: kind ?? monsterDrops,
               rows: loaderData.rows,
               coverage: loaderData.coverage,
             })
