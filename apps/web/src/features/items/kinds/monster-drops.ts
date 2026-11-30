@@ -8,7 +8,6 @@ import { formatSellPrice } from '../browse/sell-price';
 import {
   dropSourceLine,
   hasQuestUse,
-  notRequiredLabel,
   questUseLabel,
   recipeUseLabel,
 } from './relation-facts';
@@ -67,11 +66,7 @@ export const monsterDrops = {
   card: {
     layout: 'quietIdentity',
     lead: (row) => formatSellPrice({ sellPrice: row.sellPrice }),
-    inlineLabels: (
-      row,
-      { coverage, relations },
-    ): readonly RecordCardInlineLabel[] => {
-      if (hasNoUses({ row, coverage, relations })) return [notRequiredLabel];
+    inlineLabels: (row, { relations }): readonly RecordCardInlineLabel[] => {
       return [
         ...(hasQuestUse({
           sourceId: row.sourceId,

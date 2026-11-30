@@ -2,7 +2,7 @@ import {
   Thumbnail,
   type RecordCardInlineLabel,
 } from '@mapletip/component-library';
-import { BookBookmark, Check, Hammer } from '@phosphor-icons/react';
+import { BookBookmark, Hammer } from '@phosphor-icons/react';
 import { createElement, Fragment, type ReactNode } from 'react';
 
 import { resolveMonsterSpriteUrl } from '@/features/monsters/shared/sprite';
@@ -21,13 +21,6 @@ export const recipeUseLabel: RecordCardInlineLabel = {
   label: 'Used in recipes',
   tone: 'muted',
 };
-export const notRequiredLabel: RecordCardInlineLabel = {
-  id: 'not-required',
-  icon: createElement(Check, { size: 16 }),
-  label: 'Not required',
-  tone: 'success',
-};
-
 export function hasQuestUse({
   sourceId,
   count,

@@ -108,11 +108,9 @@ describe('Monster Drops card', () => {
     ).toEqual(['Required by quests', 'Used in recipes']);
   });
 
-  it('shows Not required only with complete coverage and established meaning', () => {
+  it('omits labels when no quests or recipes use a drop', () => {
     const unused = row({ key: 'item:empty', quests: 0, recipes: 0 });
-    expect(labels({ row: unused, coverage: complete, relations })).toEqual([
-      'Not required',
-    ]);
+    expect(labels({ row: unused, coverage: complete, relations })).toEqual([]);
     expect(labels({ row: unused, coverage: partial, relations })).toEqual([]);
     expect(
       labels({

@@ -26,7 +26,7 @@ export interface ProjectedRelation {
   readonly byItem: Readonly<Record<string, readonly number[]>>;
   /**
    * Quest requirements only: the given items whose quest links all lack an
-   * established role, so cards show neither a quest row nor "Not required".
+   * established role, so cards do not show a quest use label.
    */
   readonly unestablished?: readonly string[];
 }

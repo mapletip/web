@@ -213,7 +213,12 @@ describe('Items Browse server rendering', () => {
       'data-record-card-layout="quietIdentity"',
     );
     expect(mainHtml(category.html)).toContain('Sells for');
-    expect(mainHtml(category.html)).toContain('Not required');
+    const inlineLabels =
+      mainHtml(category.html).match(
+        /<li[^>]*class="[^"]*inlineLabel[^"]*"[^>]*>.*?<\/li>/gu,
+      ) ?? [];
+    expect(inlineLabels.join(' ')).toContain('Required by quests');
+    expect(inlineLabels.join(' ')).not.toContain('Not required');
     expect(mainHtml(category.html)).toContain('Required by quests');
     expect(mainHtml(category.html)).toContain('Used in recipes');
     expect(mainHtml(category.html)).not.toMatch(/Required by \d+ quests/u);
