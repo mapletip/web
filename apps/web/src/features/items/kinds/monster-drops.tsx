@@ -1,11 +1,16 @@
-import type { RecordFact } from '@mapletip/component-library';
+import type { RecordCardInlineLabel } from '@mapletip/component-library';
 import type { ItemBrowseCoverage } from '@mapletip/data/items';
 
 import type { CategorizedItemRow } from '../browse/project';
 import type { ProjectedRelations } from '../browse/relation-projection';
 import { MesoAmount } from '../shared';
 
-import { relationFact } from './relation-facts';
+import {
+  dropSourceLine,
+  hasQuestUse,
+  questUseLabel,
+  recipeUseLabel,
+} from './relation-facts';
 import { relationFilter, relationQueryField } from './relation-filter';
 import type { ItemKind } from './types';
 
@@ -59,32 +64,23 @@ export const monsterDrops = {
     row.itemClass === 'etc' && row.types?.includes('monster-material') === true,
   relations: ['needed-for-quest', 'used-in-recipe', 'monster-drop'],
   card: {
-    layout: 'identity',
+    layout: 'quietIdentity',
     lead: (row) =>
       row.sellPrice === undefined ? undefined : (
         <MesoAmount amount={row.sellPrice} />
       ),
-    facts: (row, { relations }): readonly RecordFact[] =>
-      [
-        relationFact({
-          row,
-          relations,
-          kind: 'needed-for-quest',
-          count: row.neededForQuestCount,
-        }),
-        relationFact({
-          row,
-          relations,
-          kind: 'used-in-recipe',
-          count: row.usedInRecipeCount,
-        }),
-        relationFact({
-          row,
-          relations,
-          kind: 'monster-drop',
-          count: row.monsterDropCount,
-        }),
-      ].filter((fact) => fact !== undefined),
+    inlineLabels: (row, { relations }): readonly RecordCardInlineLabel[] => [
+      ...(hasQuestUse({
+        sourceId: row.sourceId,
+        count: row.neededForQuestCount,
+        relations,
+      })
+        ? [questUseLabel]
+        : []),
+      ...((row.usedInRecipeCount ?? 0) > 0 ? [recipeUseLabel] : []),
+    ],
+    detailLine: (row, { relations }) =>
+      dropSourceLine({ sourceId: row.sourceId, relations }),
     facets: ({ coverage, relations, rows }) => [
       {
         id: 'drop-use',
@@ -154,10 +150,6 @@ export const monsterDrops = {
       },
       { label: 'Highest sell price', field: 'sellPrice', direction: 'desc' },
     ],
-    defaultSort: {
-      label: 'Most requiring quests',
-      field: 'neededForQuestCount',
-      direction: 'desc',
-    },
+    defaultSort: { label: 'Name', field: 'name', direction: 'asc' },
   },
 } satisfies ItemKind;

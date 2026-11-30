@@ -13,6 +13,62 @@ function mount(card: React.ReactNode) {
 }
 
 describe('RecordCard', () => {
+  it('renders quiet identity labels as text and keeps one card link', () => {
+    const { container } = mount(
+      <RecordCard
+        layout="quietIdentity"
+        title="Copper Compass"
+        leadLine="35 coins"
+        inlineLabels={[
+          {
+            id: 'use',
+            icon: <span>★</span>,
+            label: 'Used in tasks',
+            tone: 'brand',
+          },
+        ]}
+        detailLine="Found in the practice meadow"
+        destination={{ href: '/items/copper-compass' }}
+      />,
+    );
+    expect(
+      screen.getByRole('link', { name: 'Copper Compass' }),
+    ).toHaveAttribute('href', '/items/copper-compass');
+    expect(screen.getByText('Used in tasks')).toBeVisible();
+    expect(screen.getByText('★').parentElement).toHaveAttribute(
+      'aria-hidden',
+      'true',
+    );
+    expect(
+      container.querySelector('[data-record-card-layout="quietIdentity"]'),
+    ).toBeTruthy();
+    expect(screen.getAllByRole('link')).toHaveLength(1);
+  });
+
+  it('puts the detail before labels in reading order when requested', () => {
+    const { container } = mount(
+      <RecordCard
+        layout="quietIdentity"
+        title="Amber Lantern"
+        inlineLabels={[
+          {
+            id: 'use',
+            icon: <span>★</span>,
+            label: 'Used in tasks',
+            tone: 'muted',
+          },
+        ]}
+        detailLine="Found in the meadow"
+        detailFirst
+      />,
+    );
+    const card = container.querySelector(
+      '[data-record-card-layout="quietIdentity"]',
+    );
+    expect(
+      Array.from(card?.children ?? []).map((child) => child.textContent),
+    ).toEqual(['Amber Lantern', 'Found in the meadow', '★Used in tasks']);
+  });
   it('marks the selected fact in its semantic list', () => {
     mount(
       <RecordFacts
