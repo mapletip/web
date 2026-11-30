@@ -9,6 +9,8 @@ import { useState, type ReactElement } from 'react';
 
 import { DropSources } from '@/features/monsters/shared/DropCertaintyDisclosure';
 
+import { formatGameText } from '../browse/game-text';
+import { GameText } from '../browse/GameText';
 import { numberFormat } from '../browse/number-format';
 
 import type { LoadedItemRelations, ItemRelationSection } from './load';
@@ -185,16 +187,22 @@ export function ItemRelations({
       retry,
     }),
   ].filter((entry): entry is RecordSection => entry !== undefined);
+  const descriptionSegments =
+    relations.description === undefined
+      ? []
+      : formatGameText({ text: relations.description });
   if (
     sections.length === 0 &&
-    relations.description === undefined &&
+    descriptionSegments.length === 0 &&
     !relations.descriptionError
   )
     return null;
   return (
     <Stack gap="lg">
-      {relations.description === undefined ? null : (
-        <Text>{relations.description}</Text>
+      {descriptionSegments.length === 0 ? null : (
+        <Text>
+          <GameText segments={descriptionSegments} />
+        </Text>
       )}
       {relations.descriptionError ? (
         <Stack gap="xs" align="flex-start">

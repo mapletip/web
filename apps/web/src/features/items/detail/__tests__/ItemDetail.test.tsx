@@ -11,6 +11,7 @@ import { routeTree } from '@/routeTree.gen';
 
 import type { CategorizedItemRow } from '../../browse/project';
 import { ItemDetail } from '../../detail/ItemDetail';
+import type { LoadedItemRelations } from '../../detail/load';
 
 function row(overrides: Partial<CategorizedItemRow> = {}): CategorizedItemRow {
   return {
@@ -26,7 +27,10 @@ function row(overrides: Partial<CategorizedItemRow> = {}): CategorizedItemRow {
   };
 }
 
-function renderDetail(record: CategorizedItemRow) {
+function renderDetail(
+  record: CategorizedItemRow,
+  relations: Partial<LoadedItemRelations> = {},
+) {
   const router = createRouter({
     routeTree,
     history: createMemoryHistory({
@@ -45,6 +49,7 @@ function renderDetail(record: CategorizedItemRow) {
             rewardQuests: { status: 'ready', items: [] },
             recipes: { status: 'ready', items: [] },
             monsters: { status: 'ready', items: [] },
+            ...relations,
           }}
         />
       </MantineProvider>
@@ -177,5 +182,17 @@ describe('ItemDetail', () => {
     );
 
     expect(screen.queryByRole('region', { name: 'Scroll tiers' })).toBeNull();
+  });
+
+  it('renders description text codes as emphasized words and spaces', () => {
+    const { container } = renderDetail(row(), {
+      description: '#cDouble-click# the practice box.\\nSee what is inside.',
+    });
+    expect(container.textContent).toContain(
+      'Double-click the practice box. See what is inside.',
+    );
+    expect(container.textContent).not.toContain('#');
+    expect(container.textContent).not.toContain('\\n');
+    expect(screen.getByText('Double-click')).toHaveStyle({ fontWeight: '600' });
   });
 });
