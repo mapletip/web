@@ -8,6 +8,58 @@ const POTIONS = '/maplestory/items/use/potions-and-food';
 const PROJECTILES = '/maplestory/items/use/throwing-stars';
 const ARROWS = '/maplestory/items/use/arrows';
 const GMS_BULLETS = '/maplestory/gms-v83/items/use/bullets';
+const QUEST_ITEMS = '/maplestory/items/etc/quest-items';
+
+test('Quest Items filters by a named quest, then removes it', async ({
+  page,
+  isMobile,
+}) => {
+  const items = new ItemsPage(page);
+  await items.goto(QUEST_ITEMS);
+  if (isMobile) await page.getByRole('button', { name: /Filters/u }).click();
+  const quest = page.getByRole('combobox', { name: 'Quest' });
+  await quest.fill('Thread Trial');
+  await page.getByRole('option', { name: 'Thread Trial' }).click();
+  if (isMobile)
+    await page
+      .getByRole('button', { name: /Show 2 Classic World items/u })
+      .click();
+  await expect(items.item('Many Quest Token')).toBeVisible();
+  await expect(items.item('Quiet Gallery Note')).toBeHidden();
+  await page
+    .getByRole('button', { name: 'Remove Quest: Thread Trial' })
+    .click();
+  await expect(items.item('Quiet Gallery Note')).toBeVisible();
+});
+
+test('Quest Items shows named requirements and filters by quest status', async ({
+  page,
+  isMobile,
+}) => {
+  const items = new ItemsPage(page);
+  await items.goto(QUEST_ITEMS);
+  await expect(
+    page.getByText('Required by Thread Trial', { exact: true }).first(),
+  ).toBeVisible();
+  await expect(
+    page.getByText('Required by 2 quests', { exact: true }).first(),
+  ).toBeVisible();
+  if (isMobile)
+    await page.getByRole('button', { name: /Quest status/u }).click();
+  const status = isMobile
+    ? page.getByRole('dialog')
+    : page.getByRole('group', { name: 'Quest status' });
+  await status
+    .getByRole('checkbox', { name: /^Required by a quest \(/u })
+    .click();
+  if (isMobile) await status.getByRole('button', { name: /^Show /u }).click();
+  await expect(items.item('Many Quest Token')).toBeVisible();
+  await expect(items.item('Quiet Gallery Note')).toBeHidden();
+  await page
+    .getByRole('button', { name: 'Remove Quest status: Required by a quest' })
+    .click();
+  await expect(items.item('Quiet Gallery Note')).toBeVisible();
+});
 
 test('Projectile cards, attack sort, and GMS v83 Monster Cards work as published', async ({
   page,
@@ -114,7 +166,7 @@ test('Chairs and Cash Shop show published facts and coverage-based facets', asyn
   page,
   isMobile,
 }) => {
-  await page.goto('/maplestory/items/setup/chairs');
+  await new ItemsPage(page).goto('/maplestory/items/setup/chairs');
   await expect(page.getByText('Amber Seat')).toBeVisible();
   await expect(page.getByText('+50 HP', { exact: true }).first()).toBeVisible();
   if (isMobile) {
@@ -139,7 +191,7 @@ test('Chairs and Cash Shop show published facts and coverage-based facets', asyn
     ).toContainText(['Green Seat', 'Amber Seat']);
   }
 
-  await page.goto('/maplestory/items/cash/cash-shop');
+  await new ItemsPage(page).goto('/maplestory/items/cash/cash-shop');
   await expect(page.getByText('120 NX')).toBeVisible();
   if (isMobile) {
     await page.getByRole('button', { name: /Cash Shop listing/u }).click();
