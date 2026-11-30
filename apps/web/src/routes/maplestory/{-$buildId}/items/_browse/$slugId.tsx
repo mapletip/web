@@ -14,6 +14,8 @@ import {
 import { ItemDetail } from '@/features/items/detail/ItemDetail';
 import { loadItemRelations } from '@/features/items/detail/load';
 import { itemDetailMetadata } from '@/features/items/detail/metadata';
+import { ITEM_KINDS } from '@/features/items/kinds';
+import type { ItemKind } from '@/features/items/kinds/types';
 
 export const Route = createFileRoute(
   '/maplestory/{-$buildId}/items/_browse/$slugId',
@@ -30,22 +32,40 @@ export const Route = createFileRoute(
     }
     const { loaderData } = await parentMatchPromise;
     const rows = loaderData?.rows ?? [];
-    const record = rows.find((row) => row.publicId === address.publicId);
-    if (record === undefined) {
+    const matched = rows.find((row) => row.publicId === address.publicId);
+    if (matched === undefined) {
       // eslint-disable-next-line @typescript-eslint/only-throw-error
       throw notFound();
     }
-    if (address.slug !== record.slug) {
+    if (address.slug !== matched.slug) {
       // eslint-disable-next-line @typescript-eslint/only-throw-error
       throw redirect({
         to: '/maplestory/{-$buildId}/items/$slugId',
         params: {
           buildId: canonicalBuildParam(buildId),
-          slugId: formatRecordAddress(record.slug, record.publicId),
+          slugId: formatRecordAddress(matched.slug, matched.publicId),
         },
         statusCode: 301,
       });
     }
+    const kind: ItemKind | undefined = ITEM_KINDS.find(
+      (entry) => entry.id === matched.kind,
+    );
+    const card = kind?.card;
+    const record =
+      card?.group === undefined
+        ? matched
+        : (card
+            .group({
+              rows: rows.filter((row) => row.kind === matched.kind),
+              coverage: loaderData?.coverage,
+              relations: {},
+            })
+            .flatMap(
+              (grouped) =>
+                card.groupMembers?.({ record: grouped }) ?? [grouped],
+            )
+            .find((member) => member.sourceId === matched.sourceId) ?? matched);
     const relations = await loadItemRelations({ record, buildId });
     return { record, buildId, relations };
   },

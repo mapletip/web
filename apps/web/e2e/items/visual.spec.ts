@@ -42,6 +42,28 @@ test('desktop Items scrolls without tiers', async ({ page }) => {
   ).toBeVisible();
   await expect(page).toHaveScreenshot('desktop-items-scrolls-untiered.png');
 });
+
+test('desktop Items scroll tier detail comparison', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 1100 });
+  await page.goto(CATEGORY);
+  await browseReady(page);
+  const card = page
+    .locator('[data-record-card-layout="identity"]')
+    .filter({ has: page.getByRole('heading', { name: 'One Handed Sword' }) });
+  await card
+    .getByRole('link', { name: /Greater.*80% success.*can destroy item/u })
+    .click();
+  await expect(
+    page.getByRole('heading', {
+      level: 1,
+      name: 'Greater Practice Sword Scroll',
+    }),
+  ).toBeVisible();
+  const tiers = page.getByRole('region', { name: 'Scroll tiers' });
+  await expect(tiers).toContainText('Lesser');
+  await expect(tiers.locator('[aria-current="true"]')).toContainText('Greater');
+  await expect(page).toHaveScreenshot('desktop-items-scroll-detail.png');
+});
 const ORES = '/maplestory/items/etc/ores-and-gems';
 const ALL = '/maplestory/items/all';
 const CHAIRS = '/maplestory/items/setup/chairs';

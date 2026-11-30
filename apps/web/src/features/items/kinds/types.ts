@@ -40,10 +40,17 @@ export interface ItemCardDescription {
   readonly group?: (
     context: ItemCardContext & { readonly rows: readonly CategorizedItemRow[] },
   ) => readonly CategorizedItemRow[];
+  readonly groupMembers?: (options: {
+    readonly record: CategorizedItemRow;
+  }) => readonly CategorizedItemRow[];
   /** Facets for the category page, given only this category's rows. */
   readonly facets?: (
     context: ItemCardContext & { readonly rows: readonly CategorizedItemRow[] },
   ) => readonly FacetDefinition<CategorizedItemRow>[];
+  readonly detailContent?: (options: {
+    readonly record: CategorizedItemRow;
+    readonly buildId: BuildId;
+  }) => ReactNode;
   readonly queryFields?: (
     context: ItemCardContext,
   ) => readonly QueryFieldDefinition<CategorizedItemRow>[];

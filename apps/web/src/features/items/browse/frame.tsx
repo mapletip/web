@@ -322,13 +322,6 @@ export function ItemFrame({
     },
     [overlay],
   );
-  const facets = useMemo(() => {
-    if (!all) return categoryFacets({ rows, kind, coverage, relations });
-    if (coverage?.relationships['used-in-recipe'] === 'unsupported') {
-      return ALL_FACETS.filter((facet) => facet.id !== 'used-in-recipes');
-    }
-    return ALL_FACETS;
-  }, [all, coverage, kind, rows, relations]);
   const displayedRows = useMemo(
     () =>
       kind?.card?.group?.({
@@ -338,6 +331,14 @@ export function ItemFrame({
       }) ?? rows,
     [kind, rows, coverage, relations],
   );
+  const facets = useMemo(() => {
+    if (!all)
+      return categoryFacets({ rows: displayedRows, kind, coverage, relations });
+    if (coverage?.relationships['used-in-recipe'] === 'unsupported') {
+      return ALL_FACETS.filter((facet) => facet.id !== 'used-in-recipes');
+    }
+    return ALL_FACETS;
+  }, [all, coverage, displayedRows, kind, relations]);
   const categorySearchFields = kind?.card?.group
     ? (['name', 'names'] as const)
     : CATEGORY_SEARCH_FIELDS;
