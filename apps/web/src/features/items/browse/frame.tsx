@@ -9,7 +9,10 @@ import {
   type QueryFieldDefinition,
   type StateChangeDetails,
 } from '@mapletip/component-library';
-import type { ItemBrowseCoverage } from '@mapletip/data/items';
+import type {
+  ItemBrowseCoverage,
+  StaticItemBrowseV2_2,
+} from '@mapletip/data/items';
 import { Link, useRouter } from '@tanstack/react-router';
 import { useCallback, useMemo, type ReactNode } from 'react';
 
@@ -45,6 +48,7 @@ interface ItemFrameProps {
   readonly buildId: BuildId;
   readonly rows: readonly CategorizedItemRow[];
   readonly coverage?: ItemBrowseCoverage | undefined;
+  readonly scrollTargetIcons?: StaticItemBrowseV2_2['scrollTargetIcons'];
   readonly relations?: ProjectedRelations | undefined;
   readonly group?: ItemGroup | undefined;
   readonly kind?: ItemKind | undefined;
@@ -230,6 +234,7 @@ export function ItemFrame({
   buildId,
   rows,
   coverage,
+  scrollTargetIcons,
   relations = {},
   group,
   kind,
@@ -324,6 +329,19 @@ export function ItemFrame({
     }
     return ALL_FACETS;
   }, [all, coverage, kind, rows, relations]);
+  const displayedRows = useMemo(
+    () =>
+      kind?.card?.group?.({
+        rows: rows.filter((row) => row.kind === kind.id),
+        coverage,
+        relations,
+      }) ?? rows,
+    [kind, rows, coverage, relations],
+  );
+  const categorySearchFields = kind?.card?.group
+    ? (['name', 'names'] as const)
+    : CATEGORY_SEARCH_FIELDS;
+  const searchFields = all ? ALL_SEARCH_FIELDS : categorySearchFields;
 
   return (
     <BrowsePageShell fillViewport={false}>
@@ -406,7 +424,7 @@ export function ItemFrame({
             />
           ),
         }}
-        records={rows}
+        records={displayedRows}
         idAccessor="sourceId"
         queryFields={
           all
@@ -416,7 +434,7 @@ export function ItemFrame({
                 ...(kind?.card?.queryFields?.({ coverage, relations }) ?? []),
               ]
         }
-        searchFields={all ? ALL_SEARCH_FIELDS : CATEGORY_SEARCH_FIELDS}
+        searchFields={searchFields}
         facets={facets}
         sortOptions={sortOptions}
         recordNoun={`${BUILDS[buildId].label} items`}
@@ -436,7 +454,11 @@ export function ItemFrame({
                   buildId={buildId}
                   group={group}
                   records={matchingRecords}
-                  context={{ coverage, relations }}
+                  context={{
+                    coverage,
+                    relations,
+                    ...(scrollTargetIcons ? { scrollTargetIcons } : {}),
+                  }}
                 />
               ),
             }
@@ -447,11 +469,15 @@ export function ItemFrame({
                 renderItemCard({
                   record,
                   buildId,
-                  context: { coverage, relations },
+                  context: {
+                    coverage,
+                    relations,
+                    ...(scrollTargetIcons ? { scrollTargetIcons } : {}),
+                  },
                   ...(all
                     ? { secondaryLine: itemPrimaryFact({ record }) }
                     : {}),
-                  showCategoryLabel: all,
+                  crossCategory: all,
                 }),
             })}
         state={browseState}
