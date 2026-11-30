@@ -58,7 +58,15 @@ const ITEM_PAGE_SIZE_OPTIONS = [50] as const;
 const numberFormat = new Intl.NumberFormat('en-US');
 
 const CATEGORY_QUERY_FIELDS: readonly QueryFieldDefinition<CategorizedItemRow>[] =
-  ['name', { id: 'kindPath', accessor: 'kindPath', sortable: false }];
+  [
+    'name',
+    { id: 'kindPath', accessor: 'kindPath', sortable: false },
+    {
+      id: 'questReward',
+      accessor: (row) => (row.questRewardCount ?? 0) > 0,
+      sortable: false,
+    },
+  ];
 
 const ALL_QUERY_FIELDS: readonly QueryFieldDefinition<CategorizedItemRow>[] = [
   ...CATEGORY_QUERY_FIELDS,
@@ -78,16 +86,16 @@ const ALL_QUERY_FIELDS: readonly QueryFieldDefinition<CategorizedItemRow>[] = [
     accessor: (row) => (row.usedInRecipeCount ?? 0) > 0,
     sortable: false,
   },
-  {
-    id: 'questReward',
-    accessor: (row) => (row.questRewardCount ?? 0) > 0,
-    sortable: false,
-  },
 ];
 
 const CATEGORY_SEARCH_FIELDS = ['name'] as const;
 const ALL_SEARCH_FIELDS = ['name', 'sourceId'] as const;
-const EMPTY_FACETS: readonly FacetDefinition<CategorizedItemRow>[] = [];
+const QUEST_REWARD_FACET: FacetDefinition<CategorizedItemRow> = {
+  id: 'quest-reward',
+  field: 'questReward',
+  label: 'Quest reward',
+  kind: 'boolean',
+};
 const ALL_FACETS: readonly FacetDefinition<CategorizedItemRow>[] = [
   {
     id: 'required-by-quests',
@@ -101,13 +109,32 @@ const ALL_FACETS: readonly FacetDefinition<CategorizedItemRow>[] = [
     label: 'Used in recipes',
     kind: 'boolean',
   },
-  {
-    id: 'quest-reward',
-    field: 'questReward',
-    label: 'Quest reward',
-    kind: 'boolean',
-  },
+  QUEST_REWARD_FACET,
 ];
+
+export function categoryFacets({
+  rows,
+  kind,
+  coverage,
+}: {
+  readonly rows: readonly CategorizedItemRow[];
+  readonly kind: ItemKind | undefined;
+  readonly coverage: ItemBrowseCoverage | undefined;
+}): readonly FacetDefinition<CategorizedItemRow>[] {
+  const facet = kind?.card?.facet?.({ coverage });
+  return [
+    ...(facet === undefined ? [] : [facet]),
+    ...(kind !== undefined &&
+    rows.some(
+      (row) =>
+        row.kind === kind.id &&
+        row.questRewardCount !== undefined &&
+        row.questRewardCount > 0,
+    )
+      ? [QUEST_REWARD_FACET]
+      : []),
+  ];
+}
 
 /** First published fact shown on cross-category picture cards, or undefined if none. */
 export function itemPrimaryFact({
@@ -115,6 +142,11 @@ export function itemPrimaryFact({
 }: {
   readonly record: CategorizedItemRow;
 }): ReactNode {
+  const category: ItemKind | undefined = ITEM_KINDS.find(
+    (entry) => entry.id === record.kind,
+  );
+  const categoryLead = category?.card?.lead(record);
+  if (categoryLead !== undefined) return categoryLead;
   if (record.hp !== undefined) {
     return `Restores ${numberFormat.format(record.hp)} HP`;
   }
@@ -135,17 +167,6 @@ export function itemPrimaryFact({
   }
   if (record.success !== undefined) {
     return `${numberFormat.format(record.success)}% success`;
-  }
-  if (record.seatHp !== undefined || record.seatMp !== undefined) {
-    const parts = [
-      record.seatHp === undefined
-        ? undefined
-        : `+${numberFormat.format(record.seatHp)} HP`,
-      record.seatMp === undefined
-        ? undefined
-        : `+${numberFormat.format(record.seatMp)} MP`,
-    ].filter((part): part is string => part !== undefined);
-    return parts.join(', ');
   }
   if (record.fullness !== undefined) {
     return `Restores ${numberFormat.format(record.fullness)} fullness`;
@@ -293,12 +314,12 @@ export function ItemFrame({
     [overlay],
   );
   const facets = useMemo(() => {
-    if (!all) return EMPTY_FACETS;
+    if (!all) return categoryFacets({ rows, kind, coverage });
     if (coverage?.relationships['used-in-recipe'] === 'unsupported') {
       return ALL_FACETS.filter((facet) => facet.id !== 'used-in-recipes');
     }
     return ALL_FACETS;
-  }, [all, coverage]);
+  }, [all, coverage, kind, rows]);
 
   return (
     <BrowsePageShell fillViewport={false}>
@@ -383,10 +404,18 @@ export function ItemFrame({
         }}
         records={rows}
         idAccessor="sourceId"
-        queryFields={all ? ALL_QUERY_FIELDS : CATEGORY_QUERY_FIELDS}
+        queryFields={
+          all
+            ? ALL_QUERY_FIELDS
+            : [...CATEGORY_QUERY_FIELDS, ...(kind?.card?.queryFields ?? [])]
+        }
         searchFields={all ? ALL_SEARCH_FIELDS : CATEGORY_SEARCH_FIELDS}
         facets={facets}
-        sortOptions={ITEM_SORT_OPTIONS}
+        sortOptions={
+          kind?.card?.sortOptions === undefined
+            ? ITEM_SORT_OPTIONS
+            : [...ITEM_SORT_OPTIONS, ...kind.card.sortOptions]
+        }
         recordNoun={`${BUILDS[buildId].label} items`}
         summaryMode="total"
         summaryNoun={SUMMARY_NOUN}
@@ -414,7 +443,10 @@ export function ItemFrame({
                 renderItemCard({
                   record,
                   buildId,
-                  secondaryLine: all ? itemPrimaryFact({ record }) : undefined,
+                  secondaryLine: all
+                    ? itemPrimaryFact({ record })
+                    : kind?.card?.lead(record),
+                  showCategoryLabel: all,
                 }),
             })}
         state={browseState}
