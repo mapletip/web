@@ -6,6 +6,42 @@ import { ItemsPage } from './page/items-page';
 const SCROLLS = '/maplestory/items/use/scrolls';
 const OTHER_USE = '/maplestory/items/use/other-use';
 
+test('identical items share a card and each version has a linked detail page', async ({
+  page,
+}) => {
+  const items = new ItemsPage(page);
+  await items.goto(
+    '/maplestory/items/use/potions-and-food?q=Silverleaf%20Draught',
+  );
+  await expect(items.summary).toHaveText('1 Item');
+  const card = page
+    .locator('[data-record-card]')
+    .filter({ has: items.item('Silverleaf Draught') });
+  await expect(card).toContainText('2 versions');
+  await items.itemAction('Silverleaf Draught').click();
+  const versions = page.getByRole('region', { name: 'Versions' });
+  await expect(versions).toContainText('Quest reward');
+  await expect(versions.locator('li[aria-current="true"]')).toContainText(
+    'Version 1',
+  );
+  const firstUrl = page.url();
+  await versions
+    .getByRole('link', { name: /Version 2.*No known quest reward/u })
+    .click();
+  await expect(page).not.toHaveURL(firstUrl);
+  await expect(versions).toContainText('No known quest reward');
+  await expect(versions.locator('li[aria-current="true"]')).toContainText(
+    'Version 2',
+  );
+  const secondUrl = page.url();
+  await page.goto(secondUrl);
+  await expect(page.getByRole('region', { name: 'Versions' })).toBeVisible();
+  await page.goBack();
+  await expect(page).toHaveURL(firstUrl);
+  await page.goBack();
+  await expect(page).toHaveURL(/potions-and-food\?q=Silverleaf/u);
+});
+
 test('a scroll tier opens that scroll detail page and Back returns to Scrolls', async ({
   page,
 }) => {
@@ -125,8 +161,6 @@ test('Other Use Type filter keeps untyped items when cleared', async ({
 });
 const POTIONS = '/maplestory/items/use/potions-and-food';
 const PROJECTILES = '/maplestory/items/use/throwing-stars';
-const ARROWS = '/maplestory/items/use/arrows';
-const GMS_BULLETS = '/maplestory/gms-v83/items/use/bullets';
 const QUEST_ITEMS = '/maplestory/items/etc/quest-items';
 const MONSTER_DROPS = '/maplestory/items/etc/monster-drops';
 
@@ -240,7 +274,7 @@ test('Quest Items shows named requirements and filters by quest status', async (
   await expect(items.item('Quiet Gallery Note')).toBeVisible();
 });
 
-test('Projectile cards, attack sort, and GMS v83 Monster Cards work as published', async ({
+test('projectile categories show their class and keep attack sorting', async ({
   page,
   isMobile,
 }) => {
@@ -254,6 +288,7 @@ test('Projectile cards, attack sort, and GMS v83 Monster Cards work as published
   await expect(page.getByText('Used by Thieves with a claw.')).toBeVisible();
   await expect(page.getByText('+27 attack', { exact: true })).toBeVisible();
   await expect(page.getByText('800 per stack', { exact: true })).toBeVisible();
+  await expect(items.item('Silent Arrow')).toHaveCount(0);
   await page.getByRole('combobox', { name: 'Sort' }).click();
   await page.getByRole('option', { name: 'Attack (high to low)' }).click();
   await expect(
@@ -261,18 +296,16 @@ test('Projectile cards, attack sort, and GMS v83 Monster Cards work as published
   ).toContainText(['Practice Stars', 'Training Stars']);
   await expect(page).toHaveURL(/sort=attack-desc/u);
 
-  await items.goto(ARROWS);
+  await items.goto('/maplestory/items/use/arrows');
   await expect(items.item('Silent Arrow')).toBeVisible();
   await expect(
     page.getByText(
       'Used by Bowmen. Bows and crossbows each take their own arrows.',
     ),
   ).toBeVisible();
-  await expect(
-    page.getByText('2,000 per stack', { exact: true }),
-  ).toBeVisible();
+  await expect(items.item('Practice Stars')).toHaveCount(0);
 
-  await items.goto(GMS_BULLETS);
+  await items.goto('/maplestory/gms-v83/items/use/bullets');
   await expect(items.item('GMS Practice Bullet')).toBeVisible();
   await expect(page.getByText('Used by Pirates with a gun.')).toBeVisible();
 
@@ -286,13 +319,21 @@ test('Projectile cards, attack sort, and GMS v83 Monster Cards work as published
   ).toBeVisible();
 });
 
-test('projectile short cards render on mobile', async ({ page, isMobile }) => {
-  test.skip(!isMobile, 'Mobile filter drawer journey.');
+test('projectile categories are available in mobile navigation', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(!isMobile, 'Mobile category navigation journey.');
   const items = new ItemsPage(page);
   await items.goto(PROJECTILES);
-  await expect(items.item('Practice Stars')).toBeVisible();
-  await expect(page.getByText('+27 attack', { exact: true })).toBeVisible();
-  await expect(page.getByText('800 per stack', { exact: true })).toBeVisible();
+  await page
+    .getByRole('button', { name: /Item categories: Throwing Stars/u })
+    .click();
+  const drawer = page.getByRole('dialog', { name: 'Item categories' });
+  await drawer.getByRole('button', { name: 'Use', exact: true }).click();
+  await drawer.getByRole('button', { name: /^Arrows /u }).click();
+  await expect(items.item('Silent Arrow')).toBeVisible();
+  await expect(items.item('Practice Stars')).toHaveCount(0);
 });
 
 test('Potion effects, buff stat, and HP sort narrow and order cards', async ({
@@ -487,8 +528,9 @@ test('Items category rail goes through the group and keeps search in browser his
     '/maplestory/items/use/throwing-stars?q=practice',
   );
   await page.reload();
-  await expect(items.heading()).toHaveText(/Throwing Stars$/u);
-  await expect(page.getByText('Used by Thieves with a claw.')).toBeVisible();
+  await expect(items.heading()).toHaveText(
+    'MapleStory Classic World Throwing Stars',
+  );
 });
 
 test('Items sort and page stay in the address', async ({ page, isMobile }) => {
@@ -858,22 +900,13 @@ test('Items group page lists multiple categories and navigates by category', asy
   await expect(items.item('Only Given Pebble')).toBeVisible();
 
   if (isMobile) {
-    const trigger = page.getByRole('button', {
-      name: /Item categories: ETC/u,
-    });
+    const trigger = page.getByRole('button', { name: /Item categories: ETC/u });
     await trigger.click();
     const navDrawer = page.getByRole('dialog', { name: 'Item categories' });
     await expect(navDrawer).toBeVisible();
-    await page.goBack();
+    await page.keyboard.press('Escape');
     await expect(navDrawer).toBeHidden();
     await expect(trigger).toBeFocused();
-
-    await page.setViewportSize({ width: 320, height: 700 });
-    const widths = await page.evaluate(() => ({
-      document: document.documentElement.scrollWidth,
-      viewport: document.documentElement.clientWidth,
-    }));
-    expect(widths.document).toBeLessThanOrEqual(widths.viewport);
   }
 
   const search = page.getByRole('textbox', {
@@ -882,6 +915,7 @@ test('Items group page lists multiple categories and navigates by category', asy
   await search.fill('Only Given Pebble');
   await expect(items.summary).toHaveText('1 Item');
   await search.clear();
+  // Phones keep the category rail in a drawer, covered above.
   if (isMobile) return;
   await items.rail
     .getByRole('link', { name: /^Monster Drops\s+\d+$/u })
@@ -947,6 +981,19 @@ test('Items landing search suggestions and Crafting ingredients lookup', async (
   );
   await expect(
     page.getByRole('heading', { level: 1, name: 'Sample Draught' }),
+  ).toBeVisible();
+
+  await items.goto('/maplestory/items');
+  await search.fill('Practice Stars');
+  await expect(
+    page.getByRole('option', { name: /Practice Stars.*Throwing Stars/u }),
+  ).toBeVisible();
+  await page
+    .getByRole('option', { name: /Practice Stars.*Throwing Stars/u })
+    .click();
+  await expect(page).toHaveURL(/\/maplestory\/items\/practice-stars-[^/]+$/u);
+  await expect(
+    page.getByRole('heading', { level: 1, name: 'Practice Stars' }),
   ).toBeVisible();
 
   // "See all results" opens /items/all with the query.

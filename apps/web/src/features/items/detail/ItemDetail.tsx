@@ -14,6 +14,7 @@ import type { ItemKind } from '../kinds/types';
 import { formatBuff, MesoAmount } from '../shared';
 
 import { ItemRelations } from './ItemRelations';
+import { ItemVersions } from './ItemVersions';
 import type { LoadedItemRelations } from './load';
 import { itemDetailBreadcrumbs } from './metadata';
 
@@ -119,6 +120,7 @@ export function ItemDetail({
           </Stack>
         </Paper>
         {detailContent}
+        <ItemVersions record={record} buildId={buildId} />
         <ItemRelations relations={relations} />
       </Stack>
     </DetailPageShell>

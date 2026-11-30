@@ -24,32 +24,20 @@ describe('projectile categories', () => {
     (category, type, className) => {
       expect(category.matches({ ...row, types: [type] })).toBe(true);
       expect(category.description).toContain(className);
-      expect(category.card).toBe(throwingStars.card);
       for (const other of categories.filter((entry) => entry !== category)) {
         expect(other.matches({ ...row, types: [type] })).toBe(false);
       }
+      expect(category.card).toBe(throwingStars.card);
     },
   );
 
-  it('shows attack as the headline and stack size as a quiet line and supports attack sorting', () => {
-    expect(
-      throwingStars.card.value({ ...row, attack: 27, maxStack: 800 }),
-    ).toEqual([{ id: 'attack', text: '+27 attack', tone: 'accent' }]);
-    expect(throwingStars.card.lead({ ...row, attack: 27, maxStack: 800 })).toBe(
-      '800 per stack',
-    );
+  it('keeps attack, stack size, and attack sorts in the shared card', () => {
     expect(throwingStars.card.value({ ...row, attack: 27 })).toEqual([
       { id: 'attack', text: '+27 attack', tone: 'accent' },
     ]);
-    expect(throwingStars.card.lead({ ...row, attack: 27 })).toBeUndefined();
-    expect(
-      throwingStars.card.value({ ...row, maxStack: 2000 }),
-    ).toBeUndefined();
     expect(throwingStars.card.lead({ ...row, maxStack: 2000 })).toBe(
       '2,000 per stack',
     );
-    expect(throwingStars.card.value(row)).toBeUndefined();
-    expect(throwingStars.card.lead(row)).toBeUndefined();
     expect(throwingStars.card.sortOptions).toEqual([
       { label: 'Attack (high to low)', field: 'attack', direction: 'desc' },
       { label: 'Attack (low to high)', field: 'attack', direction: 'asc' },

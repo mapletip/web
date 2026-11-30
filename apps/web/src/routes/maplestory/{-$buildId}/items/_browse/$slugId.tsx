@@ -11,6 +11,7 @@ import {
   requireBuildId,
   resolveBuildIdParam,
 } from '@/features/detail';
+import { mergeIdenticalItems } from '@/features/items/browse/identical-items';
 import { ItemDetail } from '@/features/items/detail/ItemDetail';
 import { loadItemRelations } from '@/features/items/detail/load';
 import { itemDetailMetadata } from '@/features/items/detail/metadata';
@@ -66,8 +67,23 @@ export const Route = createFileRoute(
                 card.groupMembers?.({ record: grouped }) ?? [grouped],
             )
             .find((member) => member.sourceId === matched.sourceId) ?? matched);
-    const relations = await loadItemRelations({ record, buildId });
-    return { record, buildId, relations };
+    const versions =
+      card?.group === undefined
+        ? mergeIdenticalItems({
+            rows: rows.filter((row) => row.kind === matched.kind),
+          }).find((grouped) =>
+            grouped.versions?.some(
+              (version) => version.sourceId === matched.sourceId,
+            ),
+          )?.versions
+        : undefined;
+    const detailRecord =
+      versions === undefined ? record : { ...record, versions };
+    const relations = await loadItemRelations({
+      record: detailRecord,
+      buildId,
+    });
+    return { record: detailRecord, buildId, relations };
   },
   staleTime: Infinity,
   head: ({ loaderData, match }) => {
