@@ -81,6 +81,14 @@ const cases: readonly VisualCase[] = [
     ],
   },
   {
+    name: 'record-card-compact-linked-without-footer-mobile-dark',
+    story: dark.CompactLinkedWithoutFooter,
+    storyId: 'components-recordcard--compact-linked-without-footer',
+    width: 320,
+    height: 240,
+    visible: [page.getByRole('link', { name: 'Silver Tonic', exact: true })],
+  },
+  {
     name: 'record-card-identity-gallery-desktop-dark',
     story: dark.IdentityGallery,
     storyId: 'components-recordcard--identity-gallery',

@@ -6,7 +6,7 @@ type BuffStat = NonNullable<
   ItemBrowseRecordV2_2['buff']
 >['effects'][number]['stat'];
 
-const BUFF_STAT_LABELS: Readonly<Record<BuffStat, string>> = {
+export const BUFF_STAT_LABELS: Readonly<Record<BuffStat, string>> = {
   weaponAttack: 'weapon attack',
   magicAttack: 'magic attack',
   weaponDefense: 'weapon defense',

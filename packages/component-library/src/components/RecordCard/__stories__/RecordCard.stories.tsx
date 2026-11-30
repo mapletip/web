@@ -152,6 +152,21 @@ export const CompactTwoColumnNarrow: Story = {
   ),
 };
 
+export const CompactLinkedWithoutFooter: Story = {
+  args: { title: 'Silver Tonic' },
+  render: () => (
+    <Box w={320} maw="100%" p="md" bg="var(--mapletip-color-canvas)">
+      <RecordCard
+        layout="compactMediaAside"
+        title="Silver Tonic"
+        secondaryLine="Restores 120 health"
+        media={<Box w={48} h={48} bg="var(--mapletip-color-border-subtle)" />}
+        destination={{ href: '/synthetic/items/silver-tonic' }}
+      />
+    </Box>
+  ),
+};
+
 export const WithoutMedia: Story = {
   args: { title: 'Quiet Clearing' },
   render: () => (
