@@ -27,13 +27,14 @@ import { browseOverlayOptions } from '@/features/browse-overlay/browseOverlay';
 import { canonicalBuildParam, DetailBreadcrumbs } from '@/features/detail';
 import { useRouteOverlay } from '@/features/route-overlay/useRouteOverlay';
 
-import { ITEM_KINDS } from '../kinds';
-import type { ItemCardContext, ItemKind } from '../kinds/types';
+import { ITEM_KINDS, ITEM_KINDS_BY_ID } from '../kinds';
 import { relationFilter, relationQueryField } from '../kinds/relation-filter';
+import type { ItemCardContext, ItemKind } from '../kinds/types';
 import { MesoAmount } from '../shared';
 
 import { formatFullness } from './fullness';
 import { itemCardColumns, renderItemCard } from './item-card';
+import { numberFormat } from './number-format';
 import {
   ITEM_GROUPS,
   ITEM_GROUP_ROUTES,
@@ -63,7 +64,6 @@ interface ItemFrameProps {
 
 const SUMMARY_NOUN = { one: 'Item', other: 'Items' } as const;
 const ITEM_PAGE_SIZE_OPTIONS = [50] as const;
-const numberFormat = new Intl.NumberFormat('en-US');
 
 const CATEGORY_QUERY_FIELDS: readonly QueryFieldDefinition<CategorizedItemRow>[] =
   [
@@ -176,9 +176,7 @@ export function itemPrimaryFact({
   readonly record: CategorizedItemRow;
   readonly context?: ItemCardContext | undefined;
 }): ReactNode {
-  const category: ItemKind | undefined = ITEM_KINDS.find(
-    (entry) => entry.id === record.kind,
-  );
+  const category: ItemKind | undefined = ITEM_KINDS_BY_ID.get(record.kind);
   const categoryLead = category?.card?.lead(record, context);
   if (categoryLead !== undefined) return categoryLead;
   if (record.success !== undefined) {
@@ -335,7 +333,7 @@ export function ItemFrame({
   });
   const navigateNode = useCallback(
     (id: string, options: { readonly replace: true }) => {
-      const target = ITEM_KINDS.find((candidate) => candidate.id === id);
+      const target = ITEM_KINDS_BY_ID.get(id);
       const targetGroup =
         target?.group ?? ITEM_GROUPS.find((entry) => entry.id === id)?.id;
       void router.navigate({

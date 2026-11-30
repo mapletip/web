@@ -7,16 +7,15 @@ import { DetailPageShell } from '@/components/DetailPageShell';
 import { MAPLEKIT_RELEASE, type BuildId } from '@/config/maplekit';
 import { DetailBreadcrumbs } from '@/features/detail';
 
+import { numberFormat } from '../browse/number-format';
 import type { CategorizedItemRow } from '../browse/project';
-import { ITEM_KINDS } from '../kinds';
+import { ITEM_KINDS_BY_ID } from '../kinds';
 import type { ItemKind } from '../kinds/types';
 import { formatBuff, MesoAmount } from '../shared';
 
 import { ItemRelations } from './ItemRelations';
 import type { LoadedItemRelations } from './load';
 import { itemDetailBreadcrumbs } from './metadata';
-
-const numberFormat = new Intl.NumberFormat('en-US');
 
 function itemFacts({
   record,
@@ -83,9 +82,7 @@ export function ItemDetail({
   relations,
 }: ItemDetailProps): ReactElement {
   const facts = itemFacts({ record });
-  const kind: ItemKind | undefined = ITEM_KINDS.find(
-    (entry) => entry.id === record.kind,
-  );
+  const kind: ItemKind | undefined = ITEM_KINDS_BY_ID.get(record.kind);
   const categoryLabel = kind?.label;
   const detailContent = kind?.card?.detailContent?.({ record, buildId });
   return (

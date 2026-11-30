@@ -12,6 +12,7 @@ import {
 } from '@/features/monsters/shared/drop-sources';
 import { resolveMonsterSpriteUrl } from '@/features/monsters/shared/sprite';
 
+import { numberFormat } from '../browse/number-format';
 import type { CategorizedItemRow } from '../browse/project';
 
 export type ItemDetailRelationKind =
@@ -45,8 +46,6 @@ export const REQUIRED_QUEST_ROLES: ReadonlySet<QuestRole> = new Set([
   'held-to-complete',
   'held-to-start',
 ]);
-
-const numberFormat = new Intl.NumberFormat('en-US');
 
 /** One relationship and description reader for an item detail load. */
 export function createItemRelationReader(buildId: BuildId) {

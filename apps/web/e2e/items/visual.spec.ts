@@ -9,8 +9,7 @@ const CATEGORY = '/maplestory/items/use/scrolls';
 
 test('desktop Items scrolls', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1100 });
-  await page.goto(CATEGORY);
-  await browseReady(page);
+  await new ItemsPage(page).goto(CATEGORY);
   await expect(
     page.getByText('5 Items', { exact: true }).first(),
   ).toBeVisible();
@@ -19,8 +18,7 @@ test('desktop Items scrolls', async ({ page }) => {
 
 test('mobile Items scrolls', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 1100 });
-  await page.goto(CATEGORY);
-  await browseReady(page);
+  await new ItemsPage(page).goto(CATEGORY);
   await expect(
     page.getByText('5 Items', { exact: true }).first(),
   ).toBeVisible();
@@ -29,16 +27,14 @@ test('mobile Items scrolls', async ({ page }) => {
 
 test('desktop Items scrolls with two stats', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1100 });
-  await page.goto(`${CATEGORY}?q=shield`);
-  await browseReady(page);
+  await new ItemsPage(page).goto(`${CATEGORY}?q=shield`);
   await expect(page.getByText('1 Item', { exact: true }).first()).toBeVisible();
   await expect(page).toHaveScreenshot('desktop-items-scrolls-two-stats.png');
 });
 
 test('desktop Items scrolls without tiers', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1100 });
-  await page.goto('/maplestory/gms-v83/items/use/scrolls');
-  await browseReady(page);
+  await new ItemsPage(page).goto('/maplestory/gms-v83/items/use/scrolls');
   await expect(
     page.getByText('2 Items', { exact: true }).first(),
   ).toBeVisible();
@@ -47,8 +43,7 @@ test('desktop Items scrolls without tiers', async ({ page }) => {
 
 test('desktop Items scroll tier detail comparison', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1100 });
-  await page.goto(CATEGORY);
-  await browseReady(page);
+  await new ItemsPage(page).goto(CATEGORY);
   const card = page
     .locator('[data-record-card-layout="identity"]')
     .filter({ has: page.getByRole('heading', { name: 'One Handed Sword' }) });
@@ -80,8 +75,7 @@ const PET_FOOD = '/maplestory/items/cash/pet-food';
 
 test('desktop Items monster drops', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1100 });
-  await page.goto(MONSTER_DROPS);
-  await browseReady(page);
+  await new ItemsPage(page).goto(MONSTER_DROPS);
   await expect(
     page.locator('[data-record-card-layout="identity"]').first(),
   ).toBeVisible();
@@ -90,8 +84,7 @@ test('desktop Items monster drops', async ({ page }) => {
 
 test('mobile Items monster drops', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 1600 });
-  await page.goto(MONSTER_DROPS);
-  await browseReady(page);
+  await new ItemsPage(page).goto(MONSTER_DROPS);
   await expect(
     page.locator('[data-record-card-layout="identity"]').first(),
   ).toBeVisible();
@@ -100,8 +93,7 @@ test('mobile Items monster drops', async ({ page }) => {
 
 test('desktop Items ores', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1100 });
-  await page.goto(ORES);
-  await browseReady(page);
+  await new ItemsPage(page).goto(ORES);
   await expect(
     page.locator('[data-record-card-layout="identity"]').first(),
   ).toBeVisible();
@@ -111,8 +103,7 @@ test('desktop Items ores', async ({ page }) => {
 
 test('mobile Items ores', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 1600 });
-  await page.goto(ORES);
-  await browseReady(page);
+  await new ItemsPage(page).goto(ORES);
   await expect(
     page.locator('[data-record-card-layout="identity"]').first(),
   ).toBeVisible();
@@ -122,8 +113,7 @@ test('mobile Items ores', async ({ page }) => {
 
 test('desktop Items monster drops not required', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1100 });
-  await page.goto(MONSTER_DROPS);
-  await browseReady(page);
+  await new ItemsPage(page).goto(MONSTER_DROPS);
   const notRequired = page
     .getByRole('group', { name: 'Uses' })
     .getByRole('checkbox', { name: /^Not required \((\d+)\)$/u });
@@ -144,8 +134,7 @@ test('desktop Items monster drops not required', async ({ page }) => {
 
 test('mobile Items monster drops filters', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 1600 });
-  await page.goto(MONSTER_DROPS);
-  await browseReady(page);
+  await new ItemsPage(page).goto(MONSTER_DROPS);
   await page.getByRole('button', { name: /Filters/u }).click();
   await expect(page.getByRole('combobox', { name: 'Monster' })).toBeVisible();
   await expect(page).toHaveScreenshot('mobile-items-drops-filters.png');
@@ -153,8 +142,7 @@ test('mobile Items monster drops filters', async ({ page }) => {
 
 test('desktop Items quest items', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1100 });
-  await page.goto(QUEST_ITEMS);
-  await browseReady(page);
+  await new ItemsPage(page).goto(QUEST_ITEMS);
   await page
     .getByRole('group', { name: 'Quest status' })
     .getByRole('checkbox', { name: /^Required by a quest \(/u })
@@ -165,8 +153,7 @@ test('desktop Items quest items', async ({ page }) => {
 
 test('mobile Items quest items', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 1600 });
-  await page.goto(QUEST_ITEMS);
-  await browseReady(page);
+  await new ItemsPage(page).goto(QUEST_ITEMS);
   await page.getByRole('button', { name: /Quest status/u }).click();
   const drawer = page.getByRole('dialog');
   await drawer
@@ -179,43 +166,37 @@ test('mobile Items quest items', async ({ page }) => {
 
 test('desktop Items projectiles', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1100 });
-  await page.goto(PROJECTILES);
-  await browseReady(page);
+  await new ItemsPage(page).goto(PROJECTILES);
   await expect(page).toHaveScreenshot('desktop-items-projectiles.png');
 });
 
 test('mobile Items projectiles', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 1600 });
-  await page.goto(PROJECTILES);
-  await browseReady(page);
+  await new ItemsPage(page).goto(PROJECTILES);
   await expect(page).toHaveScreenshot('mobile-items-projectiles.png');
 });
 
 test('desktop Items monster cards', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1100 });
-  await page.goto(MONSTER_CARDS);
-  await browseReady(page);
+  await new ItemsPage(page).goto(MONSTER_CARDS);
   await expect(page).toHaveScreenshot('desktop-items-monster-cards.png');
 });
 
 test('desktop Items potions', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1100 });
-  await page.goto(POTIONS);
-  await browseReady(page);
+  await new ItemsPage(page).goto(POTIONS);
   await expect(page).toHaveScreenshot('desktop-items-potions.png');
 });
 
 test('mobile Items potions', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 1600 });
-  await page.goto(POTIONS);
-  await browseReady(page);
+  await new ItemsPage(page).goto(POTIONS);
   await expect(page).toHaveScreenshot('mobile-items-potions.png');
 });
 
 test('desktop Items potions filtered', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1100 });
-  await page.goto(POTIONS);
-  await browseReady(page);
+  await new ItemsPage(page).goto(POTIONS);
   const effect = page.getByRole('group', { name: 'Effect' });
   await effect.getByRole('checkbox', { name: /^Buffs \(/u }).click();
   await expect(page.getByText('3 Items', { exact: true })).toBeVisible();
@@ -224,8 +205,7 @@ test('desktop Items potions filtered', async ({ page }) => {
 
 test('desktop Items text', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1100 });
-  await page.goto(OTHER_USE);
-  await browseReady(page);
+  await new ItemsPage(page).goto(OTHER_USE);
   await expect(
     page.locator('[data-record-card-layout="compactMediaAside"]').first(),
   ).toBeVisible();
@@ -234,8 +214,7 @@ test('desktop Items text', async ({ page }) => {
 
 test('mobile Items text types', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 1100 });
-  await page.goto(OTHER_USE);
-  await browseReady(page);
+  await new ItemsPage(page).goto(OTHER_USE);
   await page.getByRole('button', { name: /Type/u }).click();
   const drawer = page.getByRole('dialog');
   await drawer.getByRole('checkbox', { name: /^Return scrolls \(/u }).click();
@@ -247,51 +226,44 @@ test('mobile Items text types', async ({ page }) => {
 
 test('desktop Items pet food', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1100 });
-  await page.goto(PET_FOOD);
-  await browseReady(page);
+  await new ItemsPage(page).goto(PET_FOOD);
   await expect(page.getByText('Restores 30 fullness')).toBeVisible();
   await expect(page).toHaveScreenshot('desktop-items-pet-food.png');
 });
 
 test('desktop Items chairs', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1100 });
-  await page.goto(CHAIRS);
-  await browseReady(page);
+  await new ItemsPage(page).goto(CHAIRS);
   await expect(page).toHaveScreenshot('desktop-items-chairs.png');
 });
 
 test('mobile Items chairs', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 1600 });
-  await page.goto(CHAIRS);
-  await browseReady(page);
+  await new ItemsPage(page).goto(CHAIRS);
   await expect(page).toHaveScreenshot('mobile-items-chairs.png');
 });
 
 test('desktop Items cash shop', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1100 });
-  await page.goto(CASH_SHOP);
-  await browseReady(page);
+  await new ItemsPage(page).goto(CASH_SHOP);
   await expect(page).toHaveScreenshot('desktop-items-cash-shop.png');
 });
 
 test('desktop Items group', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1100 });
-  await page.goto(GROUP);
-  await browseReady(page);
+  await new ItemsPage(page).goto(GROUP);
   await expect(page).toHaveScreenshot('desktop-items-group.png');
 });
 
 test('mobile Items group', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 1600 });
-  await page.goto(GROUP);
-  await browseReady(page);
+  await new ItemsPage(page).goto(GROUP);
   await expect(page).toHaveScreenshot('mobile-items-group.png');
 });
 
 test('desktop Items landing', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1100 });
-  await page.goto(LANDING);
-  await browseReady(page);
+  await new ItemsPage(page).goto(LANDING);
   await expect(
     page.getByRole('combobox', { name: 'Items a quest requires' }),
   ).toBeVisible();
@@ -303,8 +275,7 @@ test('desktop Items landing', async ({ page }) => {
 
 test('mobile Items landing', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 1600 });
-  await page.goto(LANDING);
-  await browseReady(page);
+  await new ItemsPage(page).goto(LANDING);
   await expect(
     page.getByRole('combobox', { name: 'Items a quest requires' }),
   ).toBeVisible();
@@ -316,8 +287,7 @@ test('mobile Items landing', async ({ page }) => {
 
 test('desktop Items landing suggestions', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1100 });
-  await page.goto(LANDING);
-  await browseReady(page);
+  await new ItemsPage(page).goto(LANDING);
   await page.waitForFunction(() => {
     const main = document.querySelector('main');
     return (
@@ -337,8 +307,7 @@ test('desktop Items landing suggestions', async ({ page }) => {
 
 test('desktop Items all', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1100 });
-  await page.goto(ALL);
-  await browseReady(page);
+  await new ItemsPage(page).goto(ALL);
   await expect(page).toHaveScreenshot('desktop-items-all.png');
 });
 
@@ -367,29 +336,25 @@ test('desktop Items all filtered by a quest', async ({ page }) => {
 
 test('mobile Items all', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 1600 });
-  await page.goto(ALL);
-  await browseReady(page);
+  await new ItemsPage(page).goto(ALL);
   await expect(page).toHaveScreenshot('mobile-items-all.png');
 });
 
 test('desktop Items category', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1100 });
-  await page.goto(CATEGORY);
-  await browseReady(page);
+  await new ItemsPage(page).goto(CATEGORY);
   await expect(page).toHaveScreenshot('desktop-items-category.png');
 });
 
 test('mobile Items category', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 1600 });
-  await page.goto(CATEGORY);
-  await browseReady(page);
+  await new ItemsPage(page).goto(CATEGORY);
   await expect(page).toHaveScreenshot('mobile-items-category.png');
 });
 
 test('mobile Items category drawer', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 950 });
-  await page.goto(CATEGORY);
-  await browseReady(page);
+  await new ItemsPage(page).goto(CATEGORY);
   await page.getByRole('button', { name: /Item categories: Scrolls/u }).click();
   await expect(
     page.getByRole('dialog', { name: 'Item categories' }),
@@ -399,8 +364,7 @@ test('mobile Items category drawer', async ({ page }) => {
 
 test('desktop Items empty state', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1100 });
-  await page.goto(`${CATEGORY}?q=no-such-item`);
-  await browseReady(page);
+  await new ItemsPage(page).goto(`${CATEGORY}?q=no-such-item`);
   await expect(
     page.getByRole('button', { name: 'Clear filters' }),
   ).toBeVisible();
@@ -418,8 +382,7 @@ test('desktop Items unavailable', async ({ page }) => {
 
 test('desktop Item detail page', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1100 });
-  await page.goto(ORES);
-  await browseReady(page);
+  await new ItemsPage(page).goto(ORES);
   await page.getByRole('link', { name: 'Woven Thread', exact: true }).click();
   await expect(
     page.getByRole('heading', { level: 1, name: 'Woven Thread' }),
@@ -432,8 +395,7 @@ test('desktop Item detail page', async ({ page }) => {
 
 test('mobile Item detail page', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 950 });
-  await page.goto(ORES);
-  await browseReady(page);
+  await new ItemsPage(page).goto(ORES);
   await page.getByRole('link', { name: 'Woven Thread', exact: true }).click();
   await expect(
     page.getByRole('heading', { level: 1, name: 'Woven Thread' }),

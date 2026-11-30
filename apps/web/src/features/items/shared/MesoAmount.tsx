@@ -1,7 +1,7 @@
 import { Group, Text } from '@mantine/core';
 import { Coins } from '@phosphor-icons/react';
 
-const numberFormat = new Intl.NumberFormat('en-US');
+import { numberFormat } from '../browse/number-format';
 
 /** A sell price with the same decorative coin glyph on cards and detail pages. */
 export function MesoAmount({ amount }: { readonly amount: number }) {

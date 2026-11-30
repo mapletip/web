@@ -710,7 +710,7 @@ describe('Items Browse server rendering', () => {
       }
 
       for (const row of browse.rows) {
-        expect(main).not.toContain(row.name!);
+        expect(main).not.toContain(row.name);
       }
 
       const craftingCount = browse.rows.filter(
