@@ -1,6 +1,6 @@
-import { formatGameText } from '../browse/game-text';
-import { GameText } from '../browse/GameText';
 import { MesoAmount } from '../shared';
+import { formatGameText } from '../shared/game-text';
+import { GameText } from '../shared/GameText';
 
 import type { ItemCardDescription } from './types';
 

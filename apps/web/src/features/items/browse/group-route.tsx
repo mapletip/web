@@ -8,7 +8,7 @@ import type { BrowseSearch } from '@/features/browse/search-params';
 import { parseRecordAddress, requireBuildId } from '@/features/detail';
 import { redirectLegacyItem } from '@/features/items/detail/legacy-route';
 
-import { ItemFrame } from './frame';
+import { ItemBrowse } from './ItemBrowse';
 import type { LoadedItemBrowse } from './load';
 import { itemPageHead, resolveItemKind, type ItemGroup } from './page';
 import { loadProjectedItemData } from './relation-projection';
@@ -41,7 +41,7 @@ export function itemGroupRouteOptions<TPath extends GroupRoutePath>({
     const buildId = requireBuildId(params.buildId);
     const kind = resolveItemKind({ group, slug: params.kind });
     return (
-      <ItemFrame
+      <ItemBrowse
         buildId={buildId}
         rows={result.rows}
         coverage={result.coverage}
