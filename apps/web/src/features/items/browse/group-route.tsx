@@ -5,7 +5,8 @@ import {
 } from '@tanstack/react-router';
 
 import type { BrowseSearch } from '@/features/browse/search-params';
-import { requireBuildId } from '@/features/detail';
+import { parseRecordAddress, requireBuildId } from '@/features/detail';
+import { redirectLegacyItem } from '@/features/items/detail/legacy-route';
 
 import { ItemFrame } from './frame';
 import type { LoadedItemBrowse } from './load';
@@ -60,11 +61,28 @@ export function itemGroupRouteOptions<TPath extends GroupRoutePath>({
       params,
       parentMatchPromise,
     }: {
-      readonly params: { readonly kind?: string | undefined };
+      readonly params: {
+        readonly buildId?: string | undefined;
+        readonly kind?: string | undefined;
+      };
       readonly parentMatchPromise: Promise<{ loaderData?: LoadedItemBrowse }>;
     }) => {
-      const kind = resolveItemKind({ group, slug: params.kind });
       const { loaderData } = await parentMatchPromise;
+      const kindParam = params.kind;
+      const legacyAddress =
+        kindParam === undefined ? null : parseRecordAddress(kindParam);
+      if (
+        kindParam !== undefined &&
+        legacyAddress !== null &&
+        loaderData?.rows.some((row) => row.publicId === legacyAddress.publicId)
+      ) {
+        redirectLegacyItem({
+          buildId: requireBuildId(params.buildId),
+          identifier: kindParam,
+          rows: loaderData.rows,
+        });
+      }
+      const kind = resolveItemKind({ group, slug: params.kind });
       return {
         empty:
           kind !== undefined &&
