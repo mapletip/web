@@ -51,7 +51,7 @@ export function PageSizeSelect({
   pageSize,
   pageSizeOptions,
   onChange,
-}: PageSizeSelectProps): ReactElement {
+}: PageSizeSelectProps): ReactElement | null {
   const data = useMemo(
     () =>
       [...new Set([...pageSizeOptions, pageSize])].map((size) => ({
@@ -60,6 +60,8 @@ export function PageSizeSelect({
       })),
     [pageSize, pageSizeOptions],
   );
+  // Nothing to choose with a single size.
+  if (data.length < 2) return null;
 
   return (
     <Group gap={6} align="center">
