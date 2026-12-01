@@ -51,3 +51,25 @@ test('Map Browse does not scroll horizontally at 320px', async ({ page }) => {
   }));
   expect(widths.document).toBeLessThanOrEqual(widths.viewport);
 });
+
+test('the Sort dropdown stays within the touch viewport', async ({ page }) => {
+  await gotoHydrated(page, MAPS);
+  await page.getByRole('button', { name: /Open all filters/u }).tap();
+
+  const filters = page.getByRole('dialog', { name: 'Filters' });
+  const sort = filters.getByRole('combobox', { name: 'Sort' });
+  await sort.tap();
+  await expect(sort).toHaveAttribute('aria-expanded', 'true');
+  await page.waitForTimeout(1_000);
+
+  const options = page.getByRole('listbox', { name: 'Sort' });
+  const rightEdge = await options.evaluate(
+    (element) =>
+      element.closest('[data-position]')?.getBoundingClientRect().right,
+  );
+  expect(rightEdge).toBeDefined();
+  expect(rightEdge).toBeLessThanOrEqual(390);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
+    390,
+  );
+});
