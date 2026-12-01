@@ -17,6 +17,11 @@ concurrency:
 jobs:
   validate:
     name: Validate
+    # A stacked PR (base is another stack branch) waits until it is the
+    # bottom of its stack: GitHub stacks start a run for every rebased PR,
+    # and only PRs into main need checks. The strict up-to-date ruleset
+    # forces a push before merge, which runs everything with base main.
+    if: github.event_name != 'pull_request' || github.event.pull_request.base.ref == 'main'
     runs-on: ubuntu-26.04
     steps:
       - name: Checkout
@@ -58,7 +63,10 @@ jobs:
     # On a canonical main push, `publish` builds, pushes, pulls and smoke
     # tests the real digests; a second local-only build of the same image
     # here would just duplicate that work.
-    if: github.event_name != 'push' || github.ref != 'refs/heads/main'
+    # Stacked PRs wait for their turn as described on validate.
+    if: >-
+      (github.event_name != 'push' || github.ref != 'refs/heads/main') &&
+      (github.event_name != 'pull_request' || github.event.pull_request.base.ref == 'main')
     strategy:
       fail-fast: false
       matrix:
@@ -82,6 +90,9 @@ jobs:
 
   playwright-version:
     name: Resolve Playwright version
+    # Stacked PRs wait for their turn as described on validate; test, visual
+    # and integration need this job, so they wait too.
+    if: github.event_name != 'pull_request' || github.event.pull_request.base.ref == 'main'
     runs-on: ubuntu-26.04
     outputs:
       version: ${{ steps.version.outputs.version }}
