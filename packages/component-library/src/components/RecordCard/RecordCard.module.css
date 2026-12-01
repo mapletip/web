@@ -373,6 +373,14 @@
   padding-right: 14px;
 }
 
+/* A centered caret needs a little more room than the header-corner one. */
+.linkedCard
+  .compactMediaAside[data-record-card-has-footer='false']
+  .compactIdentity
+  .main {
+  padding-right: 20px;
+}
+
 .compactIdentity .media {
   grid-area: media;
   align-self: center;
@@ -413,7 +421,9 @@
   max-height: 48px;
 }
 
-.compactIdentity > .chevron {
+.compactMediaAside[data-record-card-has-footer='true']
+  .compactIdentity
+  > .chevron {
   top: 0;
   right: 0;
   transform: none;

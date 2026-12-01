@@ -192,6 +192,64 @@ describe('Items Browse server rendering', () => {
     expect(mainHtml(html)).toContain('Recovers HP');
   });
 
+  it('renders potion effects and facets in the first response', async () => {
+    const { html } = await renderPath('/maplestory/items/use/potions-and-food');
+    const main = mainHtml(html);
+    expect(main).toContain('Practice Tonic A');
+    expect(main).toContain('+300 HP');
+    expect(main).toContain('Restores HP');
+    expect(main).toContain('Restores MP');
+    expect(main).toContain('Buff stat');
+    expect(main).toContain('data-record-card-layout="compactMediaAside"');
+  });
+
+  it.each(['hp', 'mp'] as const)(
+    'sorts flat %s amounts before percentage and absent values in both directions',
+    async (field) => {
+      for (const direction of ['asc', 'desc'] as const) {
+        const { html } = await renderPath(
+          `/maplestory/items/use/potions-and-food?sort=${field}-${direction}`,
+        );
+        const main = mainHtml(html);
+        const flatNames =
+          field === 'hp'
+            ? ['Practice Tonic A', 'Sample Draught']
+            : ['Practice Tonic B', 'Sample Draught'];
+        for (const name of flatNames) {
+          expect(main.indexOf(name)).toBeGreaterThan(-1);
+          expect(main.indexOf(name)).toBeLessThan(
+            main.indexOf('Percentage Recovery Tonic'),
+          );
+          expect(main.indexOf(name)).toBeLessThan(main.indexOf('Quiet Potion'));
+        }
+      }
+    },
+  );
+
+  it('renders projectile types on separate category pages', async () => {
+    const stars = mainHtml(
+      (await renderPath('/maplestory/items/use/throwing-stars')).html,
+    );
+    expect(stars).toContain('Practice Stars');
+    expect(stars).toContain('Used by Thieves with a claw.');
+    expect(stars).not.toContain('Silent Arrow');
+
+    const arrows = mainHtml(
+      (await renderPath('/maplestory/items/use/arrows')).html,
+    );
+    expect(arrows).toContain('Silent Arrow');
+    expect(arrows).toContain(
+      'Used by Bowmen. Bows and crossbows each take their own arrows.',
+    );
+    expect(arrows).not.toContain('Practice Stars');
+
+    const bullets = mainHtml(
+      (await renderPath('/maplestory/gms-v83/items/use/bullets')).html,
+    );
+    expect(bullets).toContain('GMS Practice Bullet');
+    expect(bullets).toContain('Used by Pirates with a gun.');
+  });
+
   it('serves an empty category with its heading, empty state and noindex, and hides it from group rails', async () => {
     const base = fixtureBrowse('cw-launch');
     mockedLoad.mockResolvedValue({
@@ -222,6 +280,7 @@ describe('Items Browse server rendering', () => {
     '/maplestory/not-a-build/items/use/scrolls',
     '/maplestory/items/unknown',
     '/maplestory/items/use/recovery',
+    '/maplestory/items/use/stars-and-arrows',
     '/maplestory/items/etc/scrolls',
     '/maplestory/items/practice-tonic-123',
   ])('returns not found for %s', async (path) => {

@@ -23,16 +23,18 @@ export const chairs = {
       ].filter((part) => part !== undefined);
       return parts.length > 0 ? parts.join(' · ') : undefined;
     },
-    facet: () => ({
-      id: 'recovery-type',
-      field: 'recoveryTypes',
-      label: 'Recovery',
-      kind: 'multi-select',
-      options: [
-        { value: 'hp', label: 'Recovers HP' },
-        { value: 'mp', label: 'Recovers MP' },
-      ],
-    }),
+    facets: () => [
+      {
+        id: 'recovery-type',
+        field: 'recoveryTypes',
+        label: 'Recovery',
+        kind: 'multi-select',
+        options: [
+          { value: 'hp', label: 'Recovers HP' },
+          { value: 'mp', label: 'Recovers MP' },
+        ],
+      },
+    ],
     queryFields: [
       {
         id: 'recoveryTypes',
