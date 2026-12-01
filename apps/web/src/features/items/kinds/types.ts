@@ -92,7 +92,7 @@ export interface ItemKind {
   readonly slug: string;
   readonly label: string;
   readonly description?: string;
-  readonly iconContentId?: string;
+  readonly iconItemId?: string;
   readonly matches: (row: ItemRow) => boolean;
   readonly relations?: readonly ProjectedRelationKind[];
   readonly descriptions?: true;

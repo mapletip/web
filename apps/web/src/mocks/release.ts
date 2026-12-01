@@ -1479,7 +1479,7 @@ async function buildItemProduct(
           slugParts && slugParts.length > 0
             ? slugParts.join('-')
             : `item-${publicId}`,
-        sourceId: item.id,
+        sourceId: item.sourceId ?? item.id,
         name: item.name === undefined ? { state: 'unknown' } : known(item.name),
         itemClass: item.itemClass.value,
         icon,

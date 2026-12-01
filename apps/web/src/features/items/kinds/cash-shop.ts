@@ -7,8 +7,7 @@ export const cashShop = {
   group: 'cash',
   slug: 'cash-shop',
   label: 'Cash Shop',
-  iconContentId:
-    'e92811536cb6820a65eafaea2452b94161951361e5ed35b16035f0207d8939f0',
+  iconItemId: '05680013',
   matches: (row) => row.itemClass === 'cash',
   card: {
     value: (row) =>

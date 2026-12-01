@@ -76,6 +76,7 @@ interface FixtureMonsterElement {
 
 export interface FixtureItem {
   readonly id: string;
+  readonly sourceId?: string;
   readonly name?: string;
   readonly itemClass: FixtureFact<ItemClass>;
   readonly category: FixtureCategory;
@@ -670,11 +671,13 @@ const cwBaseItems: readonly FixtureItem[] = [
   },
   {
     id: 'warden-token',
+    sourceId: '04000009',
     name: 'Warden Token',
     itemClass: known('etc'),
     category: { kind: 'item-class', value: 'etc' },
     types: ['monster-material'],
     sellPrice: known(2_500),
+    sprite: 'exact',
   },
   {
     id: 'long-named-drop',
@@ -703,6 +706,7 @@ const cwBaseItems: readonly FixtureItem[] = [
   },
   {
     id: 'practice-lantern',
+    sourceId: '03000005',
     name: 'Practice Lantern',
     itemClass: known('setup'),
     category: { kind: 'item-class', value: 'setup' },
@@ -711,6 +715,7 @@ const cwBaseItems: readonly FixtureItem[] = [
   },
   {
     id: 'training-banner',
+    sourceId: '03992024',
     name: 'Training Banner',
     itemClass: known('setup'),
     category: { kind: 'item-class', value: 'setup' },
@@ -719,6 +724,7 @@ const cwBaseItems: readonly FixtureItem[] = [
   },
   {
     id: 'paper-kite',
+    sourceId: '03010007',
     name: 'Paper Kite',
     itemClass: known('setup'),
     category: { kind: 'item-class', value: 'setup' },
@@ -734,6 +740,7 @@ const cwBaseItems: readonly FixtureItem[] = [
   },
   {
     id: 'pixel-pin',
+    sourceId: '05680013',
     name: 'Pixel Pin',
     itemClass: known('cash'),
     category: { kind: 'item-class', value: 'cash' },
@@ -744,6 +751,7 @@ const cwBaseItems: readonly FixtureItem[] = [
       price: 120,
       quantity: 1,
     },
+    sprite: 'exact',
   },
   {
     id: 'star-badge',
@@ -766,10 +774,12 @@ const cwBaseItems: readonly FixtureItem[] = [
   },
   {
     id: 'toy-mite',
+    sourceId: '5000002',
     name: 'Toy Mite',
     itemClass: known('pet'),
     category: { kind: 'item-class', value: 'pet' },
     functions: ['pet'],
+    sprite: 'exact',
   },
   {
     id: 'paper-bird',
@@ -959,9 +969,11 @@ const cwItems: readonly FixtureItem[] = [
   }),
   item({
     id: 'no-effect-potion',
+    sourceId: '02012000',
     name: 'Quiet Potion',
     itemClass: 'consume',
     types: ['potion'],
+    sprite: 'exact',
   }),
   item({
     id: 'practice-stars',
@@ -974,6 +986,7 @@ const cwItems: readonly FixtureItem[] = [
   }),
   item({
     id: 'training-stars',
+    sourceId: '02070000',
     name: 'Training Stars',
     itemClass: 'consume',
     types: ['throwing-star'],
@@ -983,26 +996,32 @@ const cwItems: readonly FixtureItem[] = [
   }),
   item({
     id: 'silent-arrow',
+    sourceId: '02060000',
     name: 'Silent Arrow',
     itemClass: 'consume',
     types: ['arrow'],
     projectileAttack: unknown(),
     maxStack: 2000,
+    sprite: 'exact',
   }),
   item({
     id: 'pet-food-pouch',
+    sourceId: '02120000',
     name: 'Pet Food Pouch',
     itemClass: 'consume',
     types: ['pet-food'],
     petFood: { fullness: 30 },
+    sprite: 'exact',
   }),
   item({
     id: 'plain-use-item',
+    sourceId: '02190000',
     name: 'Plain Use Item',
     itemClass: 'consume',
     description:
       '#cDouble-click# to open the practice box.\\nA small surprise waits inside.',
     sellPrice: known(10),
+    sprite: 'exact',
   }),
   item({
     id: 'priced-use-item',
@@ -1035,28 +1054,36 @@ const cwItems: readonly FixtureItem[] = [
   }),
   item({
     id: 'plain-etc-note',
+    sourceId: '04031083',
     name: 'Plain Practice Note',
     itemClass: 'etc',
     sellPrice: known(0),
+    sprite: 'exact',
   }),
   item({
     id: 'calling-sack',
+    sourceId: '02100000',
     name: 'Calling Sack',
     itemClass: 'consume',
     functions: ['summon'],
     description: 'A small sack that calls one invented practice creature.',
+    sprite: 'exact',
   }),
   item({
     id: 'sprout-box',
+    sourceId: '02022465',
     name: 'Sprout Box',
     itemClass: 'consume',
     functions: ['reward-container'],
+    sprite: 'exact',
   }),
   item({
     id: 'twin-sprout-card',
+    sourceId: '02383028',
     name: 'Twin Sprout Card',
     itemClass: 'consume',
     functions: ['monster-card'],
+    sprite: 'exact',
   }),
   item({
     id: 'lantern-skill-book',
@@ -1068,9 +1095,11 @@ const cwItems: readonly FixtureItem[] = [
   }),
   item({
     id: 'plain-skill-book',
+    sourceId: '02290082',
     name: 'Plain Practice Skill Book',
     itemClass: 'consume',
     functions: ['skill'],
+    sprite: 'exact',
   }),
   item({
     id: 'return-scroll',
@@ -1131,6 +1160,7 @@ const cwItems: readonly FixtureItem[] = [
   ),
   item({
     id: 'unknown-target-scroll',
+    sourceId: '02040508',
     name: 'Unsorted Practice Scroll',
     itemClass: 'consume',
     types: ['upgrade-scroll'],
@@ -1167,6 +1197,7 @@ const cwItems: readonly FixtureItem[] = [
   }),
   item({
     id: 'many-quest-token',
+    sourceId: '04031002',
     name: 'Many Quest Token',
     itemClass: 'etc',
     questFlag: true,
@@ -1180,6 +1211,7 @@ const cwItems: readonly FixtureItem[] = [
         roles: [{ role: 'held-to-start' }],
       },
     ],
+    sprite: 'exact',
   }),
   item({
     id: 'multi-role-relic',
@@ -1249,9 +1281,11 @@ const cwItems: readonly FixtureItem[] = [
   }),
   item({
     id: 'ore-chip',
+    sourceId: '04010006',
     name: 'Lamplight Ore',
     itemClass: 'etc',
     types: ['ore'],
+    sprite: 'exact',
   }),
   item({
     id: 'refined-bloom',
@@ -1398,6 +1432,7 @@ const gmsItems: readonly FixtureItem[] = [
   }),
   item({
     id: 'gms-upgrade-scroll-a',
+    sourceId: '02040508',
     name: 'GMS Practice Hat Scroll',
     itemClass: 'consume',
     types: ['upgrade-scroll'],
@@ -1407,6 +1442,7 @@ const gmsItems: readonly FixtureItem[] = [
       success: 80,
       deltas: { dexterity: 1 },
     },
+    sprite: 'exact',
   }),
   item({
     id: 'gms-upgrade-scroll-b',
@@ -1418,6 +1454,7 @@ const gmsItems: readonly FixtureItem[] = [
   }),
   item({
     id: 'gms-buff',
+    sourceId: '02012000',
     name: 'GMS Lamplight Snack',
     itemClass: 'consume',
     types: ['food-buff'],
@@ -1425,51 +1462,65 @@ const gmsItems: readonly FixtureItem[] = [
       durationSeconds: 300,
       effects: [{ stat: 'speed', unit: 'flat', value: 2 }],
     },
+    sprite: 'exact',
   }),
   item({
     id: 'gms-star',
+    sourceId: '02070000',
     name: 'GMS Practice Star',
     itemClass: 'consume',
     types: ['throwing-star'],
     projectileAttack: known(5),
     maxStack: 500,
+    sprite: 'exact',
   }),
   item({
     id: 'gms-arrow',
+    sourceId: '02060000',
     name: 'GMS Practice Arrow',
     itemClass: 'consume',
     types: ['arrow'],
     maxStack: 1000,
+    sprite: 'exact',
   }),
   item({
     id: 'gms-bullet',
+    sourceId: '02330000',
     name: 'GMS Practice Bullet',
     itemClass: 'consume',
     types: ['bullet'],
     projectileAttack: known(10),
     maxStack: 600,
+    sprite: 'exact',
   }),
   item({
     id: 'gms-pet-food',
+    sourceId: '02120000',
     name: 'GMS Pet Food',
     itemClass: 'consume',
     types: ['pet-food'],
     petFood: { fullness: 25 },
+    sprite: 'exact',
   }),
   item({
     id: 'gms-sack',
+    sourceId: '02100000',
     name: 'GMS Sprout Sack',
     itemClass: 'consume',
     functions: ['summon'],
+    sprite: 'exact',
   }),
   item({
     id: 'gms-box',
+    sourceId: '02022465',
     name: 'GMS Quiet Box',
     itemClass: 'consume',
     functions: ['reward-container'],
+    sprite: 'exact',
   }),
   item({
     id: 'gms-card',
+    sourceId: '02383028',
     name: 'GMS Native Alpha Card',
     itemClass: 'consume',
     functions: ['monster-card'],
@@ -1492,15 +1543,19 @@ const gmsItems: readonly FixtureItem[] = [
   }),
   item({
     id: 'gms-skill-book',
+    sourceId: '02290082',
     name: 'GMS Skill Book',
     itemClass: 'consume',
     functions: ['skill'],
+    sprite: 'exact',
   }),
   item({
     id: 'gms-other-use',
+    sourceId: '02190000',
     name: 'GMS Other Use',
     itemClass: 'consume',
     description: 'A short note in an invented second-build inventory.',
+    sprite: 'exact',
   }),
   item({
     id: 'gms-transformation-token',
@@ -1517,9 +1572,11 @@ const gmsItems: readonly FixtureItem[] = [
   }),
   item({
     id: 'gms-ore',
+    sourceId: '04010006',
     name: 'GMS Lamplight Ore',
     itemClass: 'etc',
     types: ['ore'],
+    sprite: 'exact',
   }),
   item({
     id: 'gms-gem',
@@ -1541,14 +1598,18 @@ const gmsItems: readonly FixtureItem[] = [
   }),
   item({
     id: 'gms-quest-item',
+    sourceId: '04031002',
     name: 'GMS Quest Note',
     itemClass: 'etc',
     questFlag: true,
+    sprite: 'exact',
   }),
   item({
     id: 'gms-other-etc',
+    sourceId: '04031083',
     name: 'GMS Other ETC',
     itemClass: 'etc',
+    sprite: 'exact',
   }),
   item({
     id: 'gms-catalyst-chip',
@@ -1559,21 +1620,27 @@ const gmsItems: readonly FixtureItem[] = [
   }),
   item({
     id: 'gms-chair',
+    sourceId: '03010007',
     name: 'GMS Practice Seat',
     itemClass: 'setup',
     types: ['chair'],
+    sprite: 'exact',
   }),
   item({
     id: 'gms-ornament',
+    sourceId: '03992024',
     name: 'GMS Paper Ornament',
     itemClass: 'setup',
     types: ['holiday-ornament'],
+    sprite: 'exact',
   }),
   item({
     id: 'gms-furniture',
+    sourceId: '03000005',
     name: 'GMS Practice Shelf',
     itemClass: 'setup',
     types: ['furniture'],
+    sprite: 'exact',
   }),
   item({
     id: 'gms-station',
@@ -1588,15 +1655,19 @@ const gmsItems: readonly FixtureItem[] = [
   }),
   item({
     id: 'gms-cash',
+    sourceId: '05680013',
     name: 'GMS Cash Badge',
     itemClass: 'cash',
     cashShopSale: { state: 'not-on-sale' },
+    sprite: 'exact',
   }),
   item({
     id: 'gms-pet',
+    sourceId: '5000002',
     name: 'GMS Paper Mite',
     itemClass: 'pet',
     functions: ['pet'],
+    sprite: 'exact',
   }),
 ];
 

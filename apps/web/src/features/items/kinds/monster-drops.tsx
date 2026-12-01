@@ -58,8 +58,7 @@ export const monsterDrops = {
   group: 'etc',
   slug: 'monster-drops',
   label: 'Monster Drops',
-  iconContentId:
-    '752e1848b26d249f7728fa2b290b6077872e79dea71db2d18aea20c8605889e5',
+  iconItemId: '04000009',
   matches: (row) =>
     row.itemClass === 'etc' && row.types?.includes('monster-material') === true,
   relations: ['needed-for-quest', 'used-in-recipe', 'monster-drop'],

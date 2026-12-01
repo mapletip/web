@@ -291,32 +291,35 @@ export function ItemsLandingPage({
                   </Link>
                 </Title>
                 <ul className={classes['list']}>
-                  {panel.categories.map(({ kind, count }) => (
-                    <li key={kind.id} className={classes['item']}>
-                      <Link
-                        to={ITEM_GROUP_ROUTES[panel.group.id]}
-                        params={{ buildId: buildParam, kind: kind.slug }}
-                        search={itemBrowseSearch.defaultSearch}
-                        className={classes['categoryLink']}
-                      >
-                        <Thumbnail
-                          src={
-                            kind.iconContentId === undefined
-                              ? undefined
-                              : itemIconUrl(
-                                  MAPLEKIT_RELEASE.baseUrl,
-                                  kind.iconContentId,
-                                )
-                          }
-                          size={32}
-                        />
-                        <span className={classes['label']}>{kind.label}</span>
-                        <span className={classes['count']}>
-                          {numberFormat.format(count)}
-                        </span>
-                      </Link>
-                    </li>
-                  ))}
+                  {panel.categories.map(({ kind, count }) => {
+                    const icon =
+                      kind.iconItemId === undefined
+                        ? undefined
+                        : suggestionsById.get(kind.iconItemId)?.icon;
+                    return (
+                      <li key={kind.id} className={classes['item']}>
+                        <Link
+                          to={ITEM_GROUP_ROUTES[panel.group.id]}
+                          params={{ buildId: buildParam, kind: kind.slug }}
+                          search={itemBrowseSearch.defaultSearch}
+                          className={classes['categoryLink']}
+                        >
+                          <Thumbnail
+                            src={
+                              icon === undefined
+                                ? undefined
+                                : itemIconUrl(MAPLEKIT_RELEASE.baseUrl, icon)
+                            }
+                            size={32}
+                          />
+                          <span className={classes['label']}>{kind.label}</span>
+                          <span className={classes['count']}>
+                            {numberFormat.format(count)}
+                          </span>
+                        </Link>
+                      </li>
+                    );
+                  })}
                 </ul>
               </Paper>
             );

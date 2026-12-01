@@ -7,8 +7,7 @@ export const otherUse = {
   group: 'use',
   slug: 'other-use',
   label: 'Other Use',
-  iconContentId:
-    '45f5193907b528c8221c6267724b4dd71cd4d9cef11b11c99d6c2975ad26d45f',
+  iconItemId: '02190000',
   matches: (row) => row.itemClass === 'consume',
   descriptions: true,
   card: {

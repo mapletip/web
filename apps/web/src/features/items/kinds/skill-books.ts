@@ -5,8 +5,7 @@ export const skillBooks = {
   group: 'use',
   slug: 'skill-books',
   label: 'Skill Books',
-  iconContentId:
-    '147e22281aa79e799cb16f38bcf9685bede7679e0132fde589b6d8e24185e10b',
+  iconItemId: '02290082',
   matches: (row) =>
     row.itemClass === 'consume' && row.functions?.includes('skill') === true,
 } satisfies ItemKind;
