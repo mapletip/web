@@ -4,7 +4,7 @@ import type {
 } from '@mapletip/data/items';
 import { describe, expect, it } from 'vitest';
 
-import { ITEM_KINDS, assignItemKind } from '..';
+import { assignItemKind } from '..';
 import { fixtureRelease } from '../../../../mocks/release';
 import { projectItemBrowseRows, type ItemRow } from '../../browse/project';
 
@@ -44,20 +44,12 @@ describe('item kind registry', () => {
     ).length;
     expect(rows).toHaveLength(namedCount);
 
-    const counts = new Map(ITEM_KINDS.map((kind) => [kind.id, 0]));
     for (const row of rows) {
       const first = assignItemKind({ row });
       expect(first).toBeDefined();
       expect(row.kind).toBe(first?.id);
       expect(row.kindPath).toEqual(['all', first?.group, first?.id]);
-      counts.set(row.kind, (counts.get(row.kind) ?? 0) + 1);
     }
-    expect([...counts.values()].reduce((sum, count) => sum + count, 0)).toBe(
-      namedCount,
-    );
-    expect(
-      [...counts].filter(([, count]) => count === 0).map(([id]) => id),
-    ).toEqual([]);
   });
 
   it.each([

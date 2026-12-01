@@ -1,5 +1,27 @@
 import type { ItemKind } from './types';
 
+const numberFormat = new Intl.NumberFormat('en-US');
+
+const projectileCard = {
+  layout: 'short',
+  lead: (row) => {
+    const facts = [
+      ...(row.attack === undefined
+        ? []
+        : [`+${numberFormat.format(row.attack)} attack`]),
+      ...(row.maxStack === undefined
+        ? []
+        : [`${numberFormat.format(row.maxStack)} per stack`]),
+    ];
+    return facts.length === 0 ? undefined : facts.join(' · ');
+  },
+  queryFields: [{ id: 'attack', accessor: 'attack' }],
+  sortOptions: [
+    { label: 'Attack (high to low)', field: 'attack', direction: 'desc' },
+    { label: 'Attack (low to high)', field: 'attack', direction: 'asc' },
+  ],
+} satisfies NonNullable<ItemKind['card']>;
+
 export const throwingStars = {
   id: 'throwing-star',
   group: 'use',
@@ -11,6 +33,7 @@ export const throwingStars = {
   matches: (row) =>
     row.itemClass === 'consume' &&
     row.types?.includes('throwing-star') === true,
+  card: projectileCard,
 } satisfies ItemKind;
 
 export const arrows = {
@@ -23,6 +46,7 @@ export const arrows = {
     '752f72ebcb3fc70ea7ec797e483280480a569ab2b7cf98330710adb097f51e98',
   matches: (row) =>
     row.itemClass === 'consume' && row.types?.includes('arrow') === true,
+  card: projectileCard,
 } satisfies ItemKind;
 
 export const bullets = {
@@ -35,4 +59,5 @@ export const bullets = {
     'b220c978f7d9a1afbaca42e4e49fbaa682b02abe412e11711ddec6116e6ede4a',
   matches: (row) =>
     row.itemClass === 'consume' && row.types?.includes('bullet') === true,
+  card: projectileCard,
 } satisfies ItemKind;
