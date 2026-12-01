@@ -1,4 +1,4 @@
-import { Stack, Title } from '@mantine/core';
+import { Stack, Text, Title } from '@mantine/core';
 import {
   DrillDownNav,
   FacetedBrowser,
@@ -26,9 +26,9 @@ import { useRouteOverlay } from '@/features/route-overlay/useRouteOverlay';
 
 import { ITEM_KINDS } from '../kinds';
 import type { ItemKind } from '../kinds/types';
-import { formatBuff, MesoAmount } from '../shared';
+import { MesoAmount } from '../shared';
 
-import { ITEM_CARD_COLUMNS, renderItemCard } from './item-card';
+import { itemCardColumns, renderItemCard } from './item-card';
 import {
   ITEM_GROUPS,
   ITEM_GROUP_ROUTES,
@@ -143,16 +143,11 @@ export function categoryFacets({
   readonly kind: ItemKind | undefined;
   readonly coverage: ItemBrowseCoverage | undefined;
 }): readonly FacetDefinition<CategorizedItemRow>[] {
-  const facet = kind?.card?.facet?.({ coverage });
+  if (kind === undefined) return [];
+  const categoryRows = rows.filter((row) => row.kind === kind.id);
   return [
-    ...(facet === undefined ? [] : [facet]),
-    ...(kind !== undefined &&
-    rows.some(
-      (row) =>
-        row.kind === kind.id &&
-        row.questRewardCount !== undefined &&
-        row.questRewardCount > 0,
-    )
+    ...(kind.card?.facets?.({ rows: categoryRows, coverage }) ?? []),
+    ...(categoryRows.some((row) => (row.questRewardCount ?? 0) > 0)
       ? [QUEST_REWARD_FACET]
       : []),
   ];
@@ -169,21 +164,6 @@ export function itemPrimaryFact({
   );
   const categoryLead = category?.card?.lead(record);
   if (categoryLead !== undefined) return categoryLead;
-  if (record.hp !== undefined) {
-    return `Restores ${numberFormat.format(record.hp)} HP`;
-  }
-  if (record.hpPercent !== undefined) {
-    return `Restores ${numberFormat.format(record.hpPercent)}% HP`;
-  }
-  if (record.mp !== undefined) {
-    return `Restores ${numberFormat.format(record.mp)} MP`;
-  }
-  if (record.mpPercent !== undefined) {
-    return `Restores ${numberFormat.format(record.mpPercent)}% MP`;
-  }
-  if (record.buff !== undefined && record.buff.effects.length > 0) {
-    return formatBuff({ buff: record.buff });
-  }
   if (record.attack !== undefined) {
     return `+${numberFormat.format(record.attack)} attack`;
   }
@@ -389,6 +369,9 @@ export function ItemFrame({
               ]}
             />
             <Title order={1}>{heading}</Title>
+            {kind?.description === undefined ? null : (
+              <Text>{kind.description}</Text>
+            )}
           </Stack>
         }
         navigation={{
@@ -455,14 +438,15 @@ export function ItemFrame({
         summaryNoun={SUMMARY_NOUN}
         pageSizeOptions={ITEM_PAGE_SIZE_OPTIONS}
         presentation="cards"
-        cardColumns={ITEM_CARD_COLUMNS}
+        cardColumns={itemCardColumns({ kind })}
         renderCard={(record: CategorizedItemRow) =>
           renderItemCard({
             record,
             buildId,
-            secondaryLine: crossCategory
-              ? itemPrimaryFact({ record })
-              : kind?.card?.lead(record),
+            crossCategory,
+            ...(crossCategory
+              ? { secondaryLine: itemPrimaryFact({ record }) }
+              : {}),
             showCategoryLabel: crossCategory,
           })
         }

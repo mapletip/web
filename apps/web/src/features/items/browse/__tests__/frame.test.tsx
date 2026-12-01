@@ -35,7 +35,7 @@ describe('itemPrimaryFact', () => {
           sellPrice: 50,
         }),
       }),
-    ).toBe('Restores 300 HP');
+    ).toBe('+300 HP');
 
     expect(
       itemPrimaryFact({
@@ -44,7 +44,7 @@ describe('itemPrimaryFact', () => {
           hpPercent: 50,
         }),
       }),
-    ).toBe('Restores 50% HP');
+    ).toBe('+50% HP');
 
     expect(
       itemPrimaryFact({
@@ -61,7 +61,7 @@ describe('itemPrimaryFact', () => {
     expect(
       itemPrimaryFact({
         record: makeRow({
-          kind: 'stars-and-arrows',
+          kind: 'throwing-star',
           attack: 27,
           maxStack: 800,
         }),
@@ -223,7 +223,7 @@ describe('visual category cards', () => {
   });
 
   it('offers a recovery facet and a descending recovery sort', () => {
-    expect(chairs.card.facet()?.options).toEqual([
+    expect(chairs.card.facets()[0]?.options).toEqual([
       { value: 'hp', label: 'Recovers HP' },
       { value: 'mp', label: 'Recovers MP' },
     ]);
@@ -238,12 +238,13 @@ describe('visual category cards', () => {
     const coverage = {
       relationships: { 'cash-shop-listing': 'complete' },
     } as ItemBrowseCoverage;
-    expect(cashShop.card.facet({ coverage })?.options).toEqual([
+    expect(cashShop.card.facets({ rows: [], coverage })[0]?.options).toEqual([
       { value: 'listed', label: 'Listed' },
       { value: 'not-listed', label: 'Not listed' },
     ]);
     expect(
-      cashShop.card.facet({
+      cashShop.card.facets({
+        rows: [],
         coverage: {
           ...coverage,
           relationships: {
@@ -252,7 +253,7 @@ describe('visual category cards', () => {
           },
         },
       }),
-    ).toBeUndefined();
+    ).toEqual([]);
   });
 
   it('offers Quest reward only when a category has a grant', () => {

@@ -1,4 +1,4 @@
-export { formatBuff } from './formatBuff';
+export { BUFF_STAT_LABELS, formatBuff } from './formatBuff';
 export { ItemRecordChip } from './ItemRecordChip';
 export {
   projectItemRecordChip,
