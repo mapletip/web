@@ -1,6 +1,6 @@
 import { Group, Paper, Stack, Text, Title } from '@mantine/core';
 import { FactSheet, Thumbnail, type Fact } from '@mapletip/component-library';
-import { itemIconUrl, type ItemBrowseRecordV2_2 } from '@mapletip/data/items';
+import { itemIconUrl } from '@mapletip/data/items';
 import type { ReactElement } from 'react';
 
 import { DetailPageShell } from '@/components/DetailPageShell';
@@ -9,62 +9,13 @@ import { DetailBreadcrumbs } from '@/features/detail';
 
 import type { CategorizedItemRow } from '../browse/project';
 import { ITEM_KINDS } from '../kinds';
-import { MesoAmount } from '../shared';
+import { formatBuff, MesoAmount } from '../shared';
 
 import { ItemRelations } from './ItemRelations';
 import type { LoadedItemRelations } from './load';
 import { itemDetailBreadcrumbs } from './metadata';
 
-type BuffStat = NonNullable<
-  ItemBrowseRecordV2_2['buff']
->['effects'][number]['stat'];
-
-const BUFF_STAT_LABELS: Readonly<Record<BuffStat, string>> = {
-  weaponAttack: 'weapon attack',
-  magicAttack: 'magic attack',
-  weaponDefense: 'weapon defense',
-  magicDefense: 'magic defense',
-  accuracy: 'accuracy',
-  avoidability: 'avoidability',
-  speed: 'speed',
-  jump: 'jump',
-  criticalRate: 'critical rate',
-  criticalDamage: 'critical damage',
-  maxHp: 'max HP',
-  maxMp: 'max MP',
-  itemDropRate: 'item drop rate',
-  mesoDropRate: 'meso drop rate',
-};
-
 const numberFormat = new Intl.NumberFormat('en-US');
-
-function formatDuration({ seconds }: { readonly seconds: number }): string {
-  if (seconds < 60) return `${seconds} ${seconds === 1 ? 'second' : 'seconds'}`;
-  const minutes = Math.floor(seconds / 60);
-  const remainder = seconds % 60;
-  const minuteText = `${minutes} ${minutes === 1 ? 'minute' : 'minutes'}`;
-  return remainder === 0
-    ? minuteText
-    : `${minuteText} ${remainder} ${remainder === 1 ? 'second' : 'seconds'}`;
-}
-
-function formatBuff({
-  buff,
-}: {
-  readonly buff: NonNullable<CategorizedItemRow['buff']>;
-}): string {
-  const effects = buff.effects
-    .map(({ stat, unit, value }) => {
-      const sign = value >= 0 ? '+' : '';
-      const suffix = unit === 'percent' ? '%' : '';
-      return `${sign}${numberFormat.format(value)}${suffix} ${BUFF_STAT_LABELS[stat]}`;
-    })
-    .join(', ');
-  if (buff.durationSeconds != null && buff.durationSeconds > 0) {
-    return `${effects} · Lasts ${formatDuration({ seconds: buff.durationSeconds })}`;
-  }
-  return effects;
-}
 
 function itemFacts({
   record,
