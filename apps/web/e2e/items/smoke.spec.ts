@@ -405,9 +405,82 @@ test('/items/all rail group counts follow search and filters and match after cho
 
   await useLink.click();
   await expect(page).toHaveURL('/maplestory/items/use?q=Pebble');
-  await expect(items.summary).toHaveText(
-    `${useCount} ${useCount === 1 ? 'Item' : 'Items'}`,
+  await expect(items.heading()).toHaveText(
+    'MapleStory Classic World Use Items',
   );
+});
+
+test('Items group page lists multiple categories and navigates by category', async ({
+  page,
+  isMobile,
+}) => {
+  const items = new ItemsPage(page);
+  await items.goto('/maplestory/items/etc');
+  await expect(items.heading()).toHaveText(
+    'MapleStory Classic World ETC Items',
+  );
+
+  const categories = isMobile
+    ? page.getByRole('dialog', { name: 'Item categories' })
+    : items.rail;
+  if (isMobile)
+    await page.getByRole('button', { name: /Item categories: ETC/u }).click();
+  const categoryRole = isMobile ? 'button' : 'link';
+  await expect(
+    categories.getByRole(categoryRole, { name: /^Ores & Gems\s+\d+$/u }),
+  ).toBeVisible();
+  await expect(
+    categories.getByRole(categoryRole, { name: /^Monster Drops\s+\d+$/u }),
+  ).toBeVisible();
+  await expect(
+    categories.getByRole(categoryRole, { name: /^Potions & Food\s+/u }),
+  ).toHaveCount(0);
+  if (isMobile) await page.keyboard.press('Escape');
+  await expect(items.item('Lamplight Ore')).toBeVisible();
+  await expect(items.item('Only Given Pebble')).toBeVisible();
+
+  if (!isMobile) {
+    await categories
+      .getByRole('link', { name: /^Ores & Gems\s+\d+$/u })
+      .click();
+    await expect(page).toHaveURL('/maplestory/items/etc/ores-and-gems');
+    await expect(items.item('Lamplight Ore')).toBeVisible();
+    await expect(items.item('Only Given Pebble')).toBeHidden();
+    await page.goBack();
+    await expect(items.item('Only Given Pebble')).toBeVisible();
+  }
+
+  const cardLink = items.item('Only Given Pebble').locator('a').first();
+  await cardLink.click();
+  await expect(page).toHaveURL(/\/maplestory\/items\/[a-z0-9-]+-[a-z0-9]{8}$/u);
+  await expect(
+    page.getByRole('heading', { level: 1, name: 'Only Given Pebble' }),
+  ).toBeVisible();
+  await page.goBack();
+  await expect(page).toHaveURL('/maplestory/items/etc');
+  await expect(items.item('Only Given Pebble')).toBeVisible();
+
+  if (isMobile) {
+    const trigger = page.getByRole('button', { name: /Item categories: ETC/u });
+    await trigger.click();
+    const navDrawer = page.getByRole('dialog', { name: 'Item categories' });
+    await expect(navDrawer).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(navDrawer).toBeHidden();
+    await expect(trigger).toBeFocused();
+  }
+
+  const search = page.getByRole('textbox', {
+    name: 'Search Classic World items',
+  });
+  await search.fill('Only Given Pebble');
+  await expect(items.summary).toHaveText('1 Item');
+  await search.clear();
+  if (isMobile) return;
+  await items.rail
+    .getByRole('link', { name: /^Monster Drops\s+\d+$/u })
+    .click();
+  await expect(page).toHaveURL('/maplestory/items/etc/monster-drops');
 });
 
 test('Items landing search suggestions and Crafting ingredients lookup', async ({

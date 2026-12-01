@@ -2,8 +2,6 @@ import { Stack, Title } from '@mantine/core';
 import {
   DrillDownNav,
   FacetedBrowser,
-  RecordCard,
-  Thumbnail,
   type BrowseState,
   type DrillDownNode,
   type DrawerOpenedChangeDetails,
@@ -11,30 +9,26 @@ import {
   type QueryFieldDefinition,
   type StateChangeDetails,
 } from '@mapletip/component-library';
-import { itemIconUrl, type ItemBrowseCoverage } from '@mapletip/data/items';
+import type { ItemBrowseCoverage } from '@mapletip/data/items';
 import { Link, useRouter } from '@tanstack/react-router';
 import { useCallback, useMemo, type ReactNode } from 'react';
 
 import { BrowsePageShell } from '@/components/BrowsePageShell';
-import { recordCardLinkRenderer } from '@/components/RouterLinks';
-import { BUILDS, MAPLEKIT_RELEASE, type BuildId } from '@/config/maplekit';
+import { BUILDS, type BuildId } from '@/config/maplekit';
 import type { BrowseSearch } from '@/features/browse/search-params';
 import {
   useBrowseUrlState,
   type OnSearchChangeOptions,
 } from '@/features/browse/useBrowseUrlState';
 import { browseOverlayOptions } from '@/features/browse-overlay/browseOverlay';
-import {
-  buildRecordDetailPath,
-  canonicalBuildParam,
-  DetailBreadcrumbs,
-} from '@/features/detail';
+import { canonicalBuildParam, DetailBreadcrumbs } from '@/features/detail';
 import { useRouteOverlay } from '@/features/route-overlay/useRouteOverlay';
 
 import { ITEM_KINDS } from '../kinds';
 import type { ItemKind } from '../kinds/types';
 import { formatBuff, MesoAmount } from '../shared';
 
+import { ITEM_CARD_COLUMNS, renderItemCard } from './item-card';
 import {
   ITEM_GROUPS,
   ITEM_GROUP_ROUTES,
@@ -59,11 +53,7 @@ interface ItemFrameProps {
 }
 
 const SUMMARY_NOUN = { one: 'Item', other: 'Items' } as const;
-const CARD_COLUMNS = { base: 2, md: 4, lg: 5 } as const;
 const ITEM_PAGE_SIZE_OPTIONS = [50] as const;
-const KIND_LABELS: ReadonlyMap<string, string> = new Map(
-  ITEM_KINDS.map((entry) => [entry.id, entry.label]),
-);
 const numberFormat = new Intl.NumberFormat('en-US');
 
 const CATEGORY_QUERY_FIELDS: readonly QueryFieldDefinition<CategorizedItemRow>[] =
@@ -118,7 +108,30 @@ const ALL_FACETS: readonly FacetDefinition<CategorizedItemRow>[] = [
   },
 ];
 
-/** First published fact shown on cross-category picture cards, or undefined if none. */
+function crossCategoryFacets({
+  rows,
+  coverage,
+}: {
+  readonly rows: readonly CategorizedItemRow[];
+  readonly coverage?: ItemBrowseCoverage | undefined;
+}): readonly FacetDefinition<CategorizedItemRow>[] {
+  const available = new Set<string>();
+  if (rows.some((row) => (row.neededForQuestCount ?? 0) > 0)) {
+    available.add('required-by-quests');
+  }
+  if (
+    coverage?.relationships['used-in-recipe'] !== 'unsupported' &&
+    rows.some((row) => (row.usedInRecipeCount ?? 0) > 0)
+  ) {
+    available.add('used-in-recipes');
+  }
+  if (rows.some((row) => (row.questRewardCount ?? 0) > 0)) {
+    available.add('quest-reward');
+  }
+  return ALL_FACETS.filter((facet) => available.has(facet.id));
+}
+
+/** First published fact shown on cross-category cards, or undefined if none. */
 export function itemPrimaryFact({
   record,
 }: {
@@ -189,7 +202,8 @@ export function itemPrimaryFact({
   return undefined;
 }
 
-function itemNavigationTree({
+/** Build the DrillDownNav tree for Items pages with non-empty categories in rail order. */
+export function itemNavigationTree({
   buildId,
   nonEmptyKinds,
   currentId,
@@ -254,6 +268,16 @@ export function ItemFrame({
     () => new Set(rows.map((row) => row.kind)),
     [rows],
   );
+  const crossCategory = all || kind === undefined;
+  const displayedRows = useMemo(
+    () =>
+      rows.filter((row) =>
+        kind !== undefined
+          ? row.kind === kind.id
+          : group === undefined || row.kindPath[1] === group,
+      ),
+    [group, kind, rows],
+  );
   const currentId = kind?.id ?? group ?? 'all';
   const navSearch = itemBrowseSearch.browseStateToUrl({
     state: {
@@ -300,13 +324,13 @@ export function ItemFrame({
     },
     [overlay],
   );
-  const facets = useMemo(() => {
-    if (!all) return EMPTY_FACETS;
-    if (coverage?.relationships['used-in-recipe'] === 'unsupported') {
-      return ALL_FACETS.filter((facet) => facet.id !== 'used-in-recipes');
-    }
-    return ALL_FACETS;
-  }, [all, coverage]);
+  const facets = useMemo(
+    () =>
+      crossCategory
+        ? crossCategoryFacets({ rows: displayedRows, coverage })
+        : EMPTY_FACETS,
+    [crossCategory, coverage, displayedRows],
+  );
 
   return (
     <BrowsePageShell fillViewport={false}>
@@ -389,10 +413,12 @@ export function ItemFrame({
             />
           ),
         }}
-        records={rows}
+        records={displayedRows}
         idAccessor="sourceId"
-        queryFields={all ? ALL_QUERY_FIELDS : CATEGORY_QUERY_FIELDS}
-        searchFields={all ? ALL_SEARCH_FIELDS : CATEGORY_SEARCH_FIELDS}
+        queryFields={crossCategory ? ALL_QUERY_FIELDS : CATEGORY_QUERY_FIELDS}
+        searchFields={
+          crossCategory ? ALL_SEARCH_FIELDS : CATEGORY_SEARCH_FIELDS
+        }
         facets={facets}
         sortOptions={ITEM_SORT_OPTIONS}
         recordNoun={`${BUILDS[buildId].label} items`}
@@ -400,38 +426,16 @@ export function ItemFrame({
         summaryNoun={SUMMARY_NOUN}
         pageSizeOptions={ITEM_PAGE_SIZE_OPTIONS}
         presentation="cards"
-        cardColumns={CARD_COLUMNS}
-        renderCard={(record) => {
-          const secondaryLine = all ? itemPrimaryFact({ record }) : undefined;
-          return (
-            <RecordCard
-              layout="picture"
-              title={record.name}
-              leadLine={KIND_LABELS.get(record.kind)}
-              {...(secondaryLine === undefined ? {} : { secondaryLine })}
-              media={
-                <Thumbnail
-                  src={
-                    record.icon === undefined
-                      ? undefined
-                      : itemIconUrl(MAPLEKIT_RELEASE.baseUrl, record.icon)
-                  }
-                  size={80}
-                  magnify={2}
-                />
-              }
-              destination={{
-                href: buildRecordDetailPath(
-                  'items',
-                  record.slug,
-                  record.publicId,
-                  buildId,
-                ),
-              }}
-              renderLink={recordCardLinkRenderer}
-            />
-          );
-        }}
+        cardColumns={ITEM_CARD_COLUMNS}
+        renderCard={(record: CategorizedItemRow) =>
+          renderItemCard({
+            record,
+            buildId,
+            secondaryLine: crossCategory
+              ? itemPrimaryFact({ record })
+              : undefined,
+          })
+        }
         state={browseState}
         onStateChange={onStateChange}
         drawerOpened={overlay.overlay?.type === 'filters'}

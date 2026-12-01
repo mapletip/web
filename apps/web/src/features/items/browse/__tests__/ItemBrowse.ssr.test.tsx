@@ -469,6 +469,78 @@ describe('Items Browse server rendering', () => {
     },
   );
 
+  it.each(
+    (['cw-launch', 'gms-v83'] as const).flatMap((buildId) =>
+      ITEM_GROUPS.map((group) => [buildId, group.id, group.label] as const),
+    ),
+  )(
+    'renders %s group page %s with category navigation and item cards',
+    async (buildId, groupId, groupLabel) => {
+      const { router, html } = await renderPath(
+        itemPath({ buildId, group: groupId }),
+      );
+      const main = mainHtml(html).replaceAll('<!-- -->', '');
+      const availableKinds = new Set(
+        fixtureBrowse(buildId).rows.map((row) => row.kind),
+      );
+      const groupKinds = ITEM_KINDS.filter(
+        (kind) => kind.group === groupId && availableKinds.has(kind.id),
+      );
+      const otherKinds = ITEM_KINDS.filter((kind) => kind.group !== groupId);
+
+      expect(isNotFound(router)).toBe(false);
+      expect(main).toContain(escapeHtml(groupLabel));
+      expect(main).toContain('Item categories');
+      expect(main).toContain('data-record-card="true"');
+      for (const kind of groupKinds) {
+        expect(
+          anchorInnerHtml({
+            html: main,
+            href: itemPath({ buildId, group: groupId, kind: kind.slug }),
+          }),
+        ).toContain(escapeHtml(kind.label));
+      }
+      for (const kind of otherKinds) {
+        expect(
+          anchorInnerHtml({
+            html: main,
+            href: itemPath({ buildId, group: kind.group, kind: kind.slug }),
+          }),
+        ).toBeUndefined();
+      }
+      expect(main).not.toContain('items-shelf-');
+    },
+  );
+
+  it('shows items from multiple ETC categories and paginates the full list', async () => {
+    const base = fixtureBrowse('cw-launch');
+    const { html } = await renderPath('/maplestory/items/etc');
+    const main = mainHtml(html);
+    expect(main).toContain('Lamplight Ore');
+    expect(main).toContain('Only Given Pebble');
+    const drops = base.rows.filter((row) => row.kind === 'monster-drops');
+    expect(drops.length).toBeGreaterThan(3);
+    const fourthDrop = [...drops].sort((left, right) =>
+      (left.name ?? '').localeCompare(right.name ?? '', 'en-US', {
+        numeric: true,
+      }),
+    )[3];
+    if (fourthDrop?.name === undefined)
+      throw new Error('Expected four monster drops');
+    expect(main).toContain(escapeHtml(fourthDrop.name));
+    expect(
+      anchorInnerHtml({ html: main, href: '/maplestory/items/etc?page=2' }),
+    ).toBeDefined();
+
+    mockedLoad.mockResolvedValue({
+      ...base,
+      rows: base.rows.filter((row) => row.kind !== 'quest-items'),
+    });
+    const filtered = mainHtml((await renderPath('/maplestory/items/etc')).html);
+    expect(filtered).not.toContain('Quest Items (');
+    expect(filtered).not.toContain('/maplestory/items/etc/quest-items');
+  });
+
   it('shows the generic unavailable state when item data fails to load', async () => {
     mockedLoad.mockRejectedValue(new Error(ITEM_BROWSE_UNAVAILABLE_MESSAGE));
 
