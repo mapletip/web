@@ -36,7 +36,17 @@ function renderDetail(record: CategorizedItemRow) {
   return render(
     <RouterContextProvider router={router}>
       <MantineProvider>
-        <ItemDetail buildId="cw-launch" record={record} />
+        <ItemDetail
+          buildId="cw-launch"
+          record={record}
+          relations={{
+            descriptionError: false,
+            requiredQuests: { status: 'ready', items: [] },
+            rewardQuests: { status: 'ready', items: [] },
+            recipes: { status: 'ready', items: [] },
+            monsters: { status: 'ready', items: [] },
+          }}
+        />
       </MantineProvider>
     </RouterContextProvider>,
   );

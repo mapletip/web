@@ -12,6 +12,7 @@ import {
   resolveBuildIdParam,
 } from '@/features/detail';
 import { ItemDetail } from '@/features/items/detail/ItemDetail';
+import { loadItemRelations } from '@/features/items/detail/load';
 import { itemDetailMetadata } from '@/features/items/detail/metadata';
 
 export const Route = createFileRoute(
@@ -45,7 +46,8 @@ export const Route = createFileRoute(
         statusCode: 301,
       });
     }
-    return { record, buildId };
+    const relations = await loadItemRelations({ record, buildId });
+    return { record, buildId, relations };
   },
   staleTime: Infinity,
   head: ({ loaderData, match }) => {
@@ -75,8 +77,8 @@ export const Route = createFileRoute(
 });
 
 function ItemDetailPage() {
-  const { record, buildId } = Route.useLoaderData();
-  return <ItemDetail record={record} buildId={buildId} />;
+  const { record, buildId, relations } = Route.useLoaderData();
+  return <ItemDetail record={record} buildId={buildId} relations={relations} />;
 }
 
 function ItemDetailNotFound() {

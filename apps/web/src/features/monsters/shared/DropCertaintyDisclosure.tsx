@@ -26,7 +26,7 @@ function timeLabel(seconds: number): string {
     : `${minutes}:${String(remainder).padStart(2, '0')}`;
 }
 
-function SourceExplanation({
+export function DropSources({
   sources,
 }: {
   readonly sources: readonly DropSource[];
@@ -143,7 +143,7 @@ export function DropCertaintyDisclosure({
           <Text fw={600} size="sm">
             {stateLabel}
           </Text>
-          <SourceExplanation sources={sources} />
+          <DropSources sources={sources} />
         </Stack>
       </HoverCard.Dropdown>
     </HoverCard>

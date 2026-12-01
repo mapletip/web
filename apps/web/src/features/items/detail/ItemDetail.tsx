@@ -11,6 +11,8 @@ import type { CategorizedItemRow } from '../browse/project';
 import { ITEM_KINDS } from '../kinds';
 import { MesoAmount } from '../shared';
 
+import { ItemRelations } from './ItemRelations';
+import type { LoadedItemRelations } from './load';
 import { itemDetailBreadcrumbs } from './metadata';
 
 type BuffStat = NonNullable<
@@ -119,10 +121,15 @@ function itemFacts({
 export interface ItemDetailProps {
   readonly buildId: BuildId;
   readonly record: CategorizedItemRow;
+  readonly relations: LoadedItemRelations;
 }
 
 /** Item picture, category and published facts shown on the detail page. */
-export function ItemDetail({ record, buildId }: ItemDetailProps): ReactElement {
+export function ItemDetail({
+  record,
+  buildId,
+  relations,
+}: ItemDetailProps): ReactElement {
   const facts = itemFacts({ record });
   const categoryLabel = ITEM_KINDS.find(
     (kind) => kind.id === record.kind,
@@ -160,6 +167,7 @@ export function ItemDetail({ record, buildId }: ItemDetailProps): ReactElement {
             <FactSheet facts={facts} />
           </Stack>
         </Paper>
+        <ItemRelations relations={relations} />
       </Stack>
     </DetailPageShell>
   );
