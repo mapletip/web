@@ -24,9 +24,26 @@ describe('projectile categories', () => {
     (category, type, className) => {
       expect(category.matches({ ...row, types: [type] })).toBe(true);
       expect(category.description).toContain(className);
+      expect(category.card).toBe(throwingStars.card);
       for (const other of categories.filter((entry) => entry !== category)) {
         expect(other.matches({ ...row, types: [type] })).toBe(false);
       }
     },
   );
+
+  it('shows attack and stack size and supports attack sorting', () => {
+    expect(
+      throwingStars.card.lead({ ...row, attack: 27, maxStack: 2000 }),
+    ).toBe('+27 attack · 2,000 per stack');
+    expect(throwingStars.card.lead({ ...row, attack: 27 })).toBe('+27 attack');
+    expect(throwingStars.card.lead({ ...row, maxStack: 800 })).toBe(
+      '800 per stack',
+    );
+    expect(throwingStars.card.lead(row)).toBeUndefined();
+    expect(throwingStars.card.sortOptions).toEqual([
+      { label: 'Attack (high to low)', field: 'attack', direction: 'desc' },
+      { label: 'Attack (low to high)', field: 'attack', direction: 'asc' },
+    ]);
+    expect(throwingStars.card).not.toHaveProperty('facets');
+  });
 });

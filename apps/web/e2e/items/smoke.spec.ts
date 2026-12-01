@@ -5,6 +5,63 @@ import { ItemsPage } from './page/items-page';
 
 const SCROLLS = '/maplestory/items/use/scrolls';
 const POTIONS = '/maplestory/items/use/potions-and-food';
+const PROJECTILES = '/maplestory/items/use/throwing-stars';
+const ARROWS = '/maplestory/items/use/arrows';
+const GMS_BULLETS = '/maplestory/gms-v83/items/use/bullets';
+
+test('Projectile cards, attack sort, and GMS v83 Monster Cards work as published', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(
+    isMobile,
+    'Desktop sidebar covers the projectile sort and second-build journey.',
+  );
+  const items = new ItemsPage(page);
+  await items.goto(PROJECTILES);
+  await expect(items.item('Practice Stars')).toBeVisible();
+  await expect(page.getByText('Used by Thieves with a claw.')).toBeVisible();
+  await expect(
+    page.getByText('+27 attack · 800 per stack', { exact: true }),
+  ).toBeVisible();
+  await page.getByRole('combobox', { name: 'Sort' }).click();
+  await page.getByRole('option', { name: 'Attack (high to low)' }).click();
+  await expect(
+    page.locator('[data-record-card-layout="compactMediaAside"] h3'),
+  ).toContainText(['Practice Stars', 'Training Stars']);
+  await expect(page).toHaveURL(/sort=attack-desc/u);
+
+  await items.goto(ARROWS);
+  await expect(items.item('Silent Arrow')).toBeVisible();
+  await expect(
+    page.getByText(
+      'Used by Bowmen. Bows and crossbows each take their own arrows.',
+    ),
+  ).toBeVisible();
+  await expect(
+    page.getByText('2,000 per stack', { exact: true }),
+  ).toBeVisible();
+
+  await items.goto(GMS_BULLETS);
+  await expect(items.item('GMS Practice Bullet')).toBeVisible();
+  await expect(page.getByText('Used by Pirates with a gun.')).toBeVisible();
+
+  await items.goto('/maplestory/gms-v83/items/use/monster-cards');
+  await expect(items.item('GMS Native Alpha Card')).toBeVisible();
+  await expect(
+    page.getByText('+5 weapon attack · Lasts 30 minutes', { exact: true }),
+  ).toBeVisible();
+});
+
+test('projectile short cards render on mobile', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'Mobile filter drawer journey.');
+  const items = new ItemsPage(page);
+  await items.goto(PROJECTILES);
+  await expect(items.item('Practice Stars')).toBeVisible();
+  await expect(
+    page.getByText('+27 attack · 800 per stack', { exact: true }),
+  ).toBeVisible();
+});
 
 test('Potion effects, buff stat, and HP sort narrow and order cards', async ({
   page,

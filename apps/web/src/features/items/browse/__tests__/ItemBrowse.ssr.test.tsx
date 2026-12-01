@@ -203,6 +203,50 @@ describe('Items Browse server rendering', () => {
     expect(main).toContain('data-record-card-layout="compactMediaAside"');
   });
 
+  it('renders projectile card facts and attack sorts in the first response', async () => {
+    const stars = await renderPath('/maplestory/items/use/throwing-stars');
+    const starsMain = mainHtml(stars.html);
+    expect(starsMain).toContain('Practice Stars');
+    expect(starsMain).toContain('+27 attack · 800 per stack');
+    expect(starsMain).not.toContain('Silent Arrow');
+    expect(starsMain).toContain('data-record-card-layout="compactMediaAside"');
+
+    const arrows = await renderPath('/maplestory/items/use/arrows');
+    const arrowsMain = mainHtml(arrows.html);
+    expect(arrowsMain).toContain('Silent Arrow');
+    expect(arrowsMain).toContain('2,000 per stack');
+    expect(arrowsMain).not.toContain('Practice Stars');
+
+    const bullets = await renderPath('/maplestory/gms-v83/items/use/bullets');
+    expect(mainHtml(bullets.html)).toContain('GMS Practice Bullet');
+
+    const desc = await renderPath(
+      '/maplestory/items/use/throwing-stars?sort=attack-desc',
+    );
+    const descMain = mainHtml(desc.html);
+    expect(descMain.indexOf('Practice Stars')).toBeLessThan(
+      descMain.indexOf('Training Stars'),
+    );
+
+    const asc = await renderPath(
+      '/maplestory/items/use/throwing-stars?sort=attack-asc',
+    );
+    const ascMain = mainHtml(asc.html);
+    expect(ascMain.indexOf('Training Stars')).toBeLessThan(
+      ascMain.indexOf('Practice Stars'),
+    );
+  });
+
+  it('renders Monster Cards with their buff in the second fixture build', async () => {
+    const { html } = await renderPath(
+      '/maplestory/gms-v83/items/use/monster-cards',
+    );
+    const main = mainHtml(html);
+    expect(main).toContain('GMS Native Alpha Card');
+    expect(main).toContain('+5 weapon attack · Lasts 30 minutes');
+    expect(main).toContain('data-record-card-layout="compactMediaAside"');
+  });
+
   it.each(['hp', 'mp'] as const)(
     'sorts flat %s amounts before percentage and absent values in both directions',
     async (field) => {
