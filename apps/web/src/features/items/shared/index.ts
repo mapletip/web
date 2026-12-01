@@ -4,3 +4,4 @@ export {
   UNNAMED_ITEM_LABEL,
   type ItemRecordChipView,
 } from './itemRecordChipProjection';
+export { MesoAmount } from './MesoAmount';

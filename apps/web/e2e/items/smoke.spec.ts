@@ -129,3 +129,52 @@ test('Items category does not scroll horizontally at 320px', async ({
   }));
   expect(widths.document).toBeLessThanOrEqual(widths.viewport);
 });
+
+test('Items card opens its detail page and Back restores filters', async ({
+  page,
+}) => {
+  const path = '/maplestory/items/use/potions-and-food?q=Sample';
+  const items = new ItemsPage(page);
+  await items.goto(path);
+  await items.itemAction('Sample Draught').click();
+  await expect(page).toHaveURL(
+    /\/maplestory\/items\/sample-draught-[a-z0-9]{8}$/u,
+  );
+  await expect(
+    page.getByRole('heading', { level: 1, name: 'Sample Draught' }),
+  ).toBeVisible();
+  await expect(
+    page
+      .getByRole('heading', { level: 1, name: 'Sample Draught' })
+      .locator('..')
+      .getByText('Potions & Food'),
+  ).toBeVisible();
+  await expect(page.locator('main dl > div')).toHaveText([
+    'Recovery150 HP, 80 MP',
+    'Sell price1,200 mesos',
+  ]);
+  await expect(page.getByText('Details')).toHaveCount(0);
+  await page.goBack();
+  await expect(page).toHaveURL(path);
+  await expect(items.item('Sample Draught')).toBeVisible();
+});
+
+test('Item detail renders on direct visit, redirects stale slugs, and rejects unknown ids', async ({
+  request,
+  page,
+}) => {
+  const items = new ItemsPage(page);
+  await items.goto('/maplestory/items/use/potions-and-food');
+  const href = await items.itemAction('Sample Draught').getAttribute('href');
+  expect(href).toMatch(/^\/maplestory\/items\/sample-draught-[a-z0-9]{8}$/u);
+  if (href === null) throw new Error('Item destination missing');
+  const direct = await request.get(href);
+  expect(direct.status()).toBe(200);
+  expect(await direct.text()).toContain('Sample Draught');
+  const stale = href.replace('sample-draught-', 'old-name-');
+  const redirected = await request.get(stale, { maxRedirects: 0 });
+  expect(redirected.status()).toBe(301);
+  expect(redirected.headers()['location']).toContain(href);
+  const missing = await request.get('/maplestory/items/unknown-item-00000000');
+  expect(missing.status()).toBe(404);
+});

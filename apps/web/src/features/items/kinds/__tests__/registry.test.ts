@@ -25,7 +25,14 @@ function fixtureRecords({ buildId }: { buildId: (typeof buildIds)[number] }) {
 }
 
 function fixtureRow({ overrides }: { overrides: Partial<ItemRow> }): ItemRow {
-  return { sourceId: 'fixture', itemClass: 'consume', ...overrides };
+  return {
+    sourceId: 'fixture',
+    key: 'item:fixture',
+    publicId: '12345678',
+    slug: 'fixture',
+    itemClass: 'consume',
+    ...overrides,
+  };
 }
 
 describe('item kind registry', () => {

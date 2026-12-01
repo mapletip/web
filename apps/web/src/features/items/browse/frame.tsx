@@ -14,6 +14,7 @@ import { Link, useRouter } from '@tanstack/react-router';
 import { useCallback, useMemo } from 'react';
 
 import { BrowsePageShell } from '@/components/BrowsePageShell';
+import { recordCardLinkRenderer } from '@/components/RouterLinks';
 import { BUILDS, MAPLEKIT_RELEASE, type BuildId } from '@/config/maplekit';
 import type { BrowseSearch } from '@/features/browse/search-params';
 import {
@@ -21,7 +22,11 @@ import {
   type OnSearchChangeOptions,
 } from '@/features/browse/useBrowseUrlState';
 import { browseOverlayOptions } from '@/features/browse-overlay/browseOverlay';
-import { canonicalBuildParam, DetailBreadcrumbs } from '@/features/detail';
+import {
+  buildRecordDetailPath,
+  canonicalBuildParam,
+  DetailBreadcrumbs,
+} from '@/features/detail';
 import { useRouteOverlay } from '@/features/route-overlay/useRouteOverlay';
 
 import { ITEM_KINDS } from '../kinds';
@@ -58,6 +63,9 @@ const GROUP_ROUTES = {
 const SUMMARY_NOUN = { one: 'Item', other: 'Items' } as const;
 const CARD_COLUMNS = { base: 2, md: 4, lg: 5 } as const;
 const ITEM_PAGE_SIZE_OPTIONS = [50] as const;
+const KIND_LABELS: ReadonlyMap<string, string> = new Map(
+  ITEM_KINDS.map((entry) => [entry.id, entry.label]),
+);
 
 /** Shared group and category results, driven by the category registry. */
 export function ItemFrame({
@@ -250,10 +258,7 @@ export function ItemFrame({
           <RecordCard
             layout="picture"
             title={record.name}
-            leadLine={
-              ITEM_KINDS.find((candidate) => candidate.id === record.kind)
-                ?.label
-            }
+            leadLine={KIND_LABELS.get(record.kind)}
             media={
               <Thumbnail
                 src={
@@ -265,6 +270,15 @@ export function ItemFrame({
                 magnify={2}
               />
             }
+            destination={{
+              href: buildRecordDetailPath(
+                'items',
+                record.slug,
+                record.publicId,
+                buildId,
+              ),
+            }}
+            renderLink={recordCardLinkRenderer}
           />
         )}
         state={browseState}
