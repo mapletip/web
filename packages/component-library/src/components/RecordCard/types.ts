@@ -6,7 +6,7 @@ export interface RecordCardDestination {
   readonly href: string;
 }
 
-/** Props applied to the card's title link. */
+/** Props applied to a card or fact link. */
 export interface RecordCardLinkRenderProps {
   readonly href: string;
   readonly className: string;
@@ -18,11 +18,20 @@ export type RecordCardLinkRenderer = (
   props: RecordCardLinkRenderProps,
 ) => ReactNode;
 
-export interface RecordCardProps {
+export interface RecordFact {
+  readonly id: string;
+  readonly icon?: ReactNode;
+  readonly label: string;
+  readonly detail?: string;
+  readonly values?: readonly [ReactNode, ReactNode?];
+  readonly destination?: RecordCardDestination;
+}
+
+interface RecordCardBaseProps {
   /** Main record label shown as the card heading. */
   readonly title: ReactNode;
   /** Place media beside the text with the footer aligned below the text. */
-  readonly layout?: 'default' | 'mediaAside' | 'compactMediaAside';
+  readonly layout?: 'default' | 'mediaAside' | 'compactMediaAside' | 'identity';
   /**
    * Scope the destination link to the identity header, leaving footer controls
    * and footer space outside the click box and link feedback. Defaults to the
@@ -39,3 +48,12 @@ export interface RecordCardProps {
   /** Optional host router adapter. */
   readonly renderLink?: RecordCardLinkRenderer;
 }
+
+export type RecordCardProps = RecordCardBaseProps &
+  (
+    | { readonly layout: 'identity'; readonly facts?: readonly RecordFact[] }
+    | {
+        readonly layout?: 'default' | 'mediaAside' | 'compactMediaAside';
+        readonly facts?: never;
+      }
+  );

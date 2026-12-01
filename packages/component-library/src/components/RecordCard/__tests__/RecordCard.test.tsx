@@ -3,12 +3,87 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { RecordCard } from '@/components/RecordCard';
+import type { RecordCardLinkRenderer } from '@/components/RecordCard';
 
 function mount(card: React.ReactNode) {
   return render(<MantineProvider>{card}</MantineProvider>);
 }
 
 describe('RecordCard', () => {
+  it('renders identity facts as a list with full detail and aligned values', () => {
+    const detail = 'A long description of the northern practice orchard';
+    const { container } = mount(
+      <RecordCard
+        layout="identity"
+        title="Copper Compass"
+        secondaryLine="A keepsake for travelers"
+        media={<img src="/compass.svg" alt="" />}
+        facts={[
+          { id: 'place', label: 'Found in', detail, values: ['3 regions'] },
+          { id: 'price', label: 'Value', values: ['250', '100'] },
+        ]}
+      />,
+    );
+
+    expect(screen.getByRole('list').children).toHaveLength(2);
+    expect(
+      screen.getByRole('heading', { name: 'Copper Compass' }),
+    ).toBeVisible();
+    expect(screen.getByText(detail)).toHaveAttribute('title', detail);
+    expect(screen.getByText('3 regions')).toBeVisible();
+    expect(screen.getByText('250').parentElement?.children).toHaveLength(2);
+    expect(
+      container.querySelector('[data-record-card-layout="identity"]'),
+    ).not.toBeNull();
+    expect(screen.queryByRole('button')).toBeNull();
+  });
+
+  it('fills a factless identity card with its header', () => {
+    const { container } = mount(
+      <RecordCard layout="identity" title="Still Stone" />,
+    );
+    expect(screen.queryByRole('list')).toBeNull();
+    expect(container.querySelector('[class*="identityHeader"]')).toBeVisible();
+  });
+
+  it('links the identity title and fact through the host renderer', () => {
+    const linkRenderer = vi.fn<RecordCardLinkRenderer>(
+      (_destination, props) => (
+        <a href={props.href} className={props.className}>
+          {props.children}
+        </a>
+      ),
+    );
+    const { container } = mount(
+      <RecordCard
+        layout="identity"
+        title="Copper Compass"
+        destination={{ href: '/items/copper-compass' }}
+        facts={[
+          {
+            id: 'location',
+            label: 'Inspect location',
+            destination: { href: '/locations/orchard' },
+          },
+        ]}
+        renderLink={linkRenderer}
+      />,
+    );
+    const titleLink = screen.getByRole('link', { name: 'Copper Compass' });
+    const factLink = screen.getByRole('link', { name: 'Inspect location' });
+    expect(titleLink).toHaveAttribute('href', '/items/copper-compass');
+    expect(factLink).toHaveAttribute('href', '/locations/orchard');
+    expect(screen.getAllByRole('link')).toEqual([titleLink, factLink]);
+    expect(linkRenderer).toHaveBeenCalledTimes(2);
+    expect(linkRenderer).toHaveBeenCalledWith(
+      { href: '/locations/orchard' },
+      expect.objectContaining({ href: '/locations/orchard' }),
+    );
+    expect(
+      container.querySelector('[data-record-card="true"]'),
+    ).not.toHaveAttribute('tabindex');
+    expect(factLink.querySelector('svg[aria-hidden="true"]')).not.toBeNull();
+  });
   it('links only the title and keeps the other card content outside the link', () => {
     const { container } = mount(
       <RecordCard

@@ -3,36 +3,9 @@ import { CaretRight } from '@phosphor-icons/react';
 import type { ReactElement, ReactNode } from 'react';
 
 import classes from '@/components/RecordCard/RecordCard.module.css';
-import type {
-  RecordCardDestination,
-  RecordCardLinkRenderer,
-  RecordCardLinkRenderProps,
-  RecordCardProps,
-} from '@/components/RecordCard/types';
-
-interface RenderLinkOptions {
-  readonly destination: RecordCardDestination;
-  readonly linkRenderer: RecordCardLinkRenderer | undefined;
-  readonly children: ReactNode;
-}
-
-function renderLink({
-  destination,
-  linkRenderer,
-  children,
-}: RenderLinkOptions): ReactNode {
-  const props: RecordCardLinkRenderProps = {
-    href: destination.href,
-    className: classes['link'] ?? '',
-    children,
-  };
-
-  return linkRenderer ? (
-    linkRenderer(destination, props)
-  ) : (
-    <a {...props}>{props.children}</a>
-  );
-}
+import { renderLink } from '@/components/RecordCard/RecordCardLink';
+import { RecordFacts } from '@/components/RecordCard/RecordFacts';
+import type { RecordCardProps } from '@/components/RecordCard/types';
 
 /** A generic record card with optional media, footer and host-rendered link. */
 export function RecordCard({
@@ -43,9 +16,53 @@ export function RecordCard({
   media,
   footer,
   destination,
+  facts,
   renderLink: linkRenderer,
   linkScope = 'card',
 }: RecordCardProps): ReactElement {
+  if (layout === 'identity') {
+    const titleControl =
+      destination === undefined
+        ? title
+        : renderLink({
+            destination,
+            linkRenderer,
+            className: classes['link'] ?? '',
+            children: title,
+          });
+    return (
+      <div className={classes['linkedCard']}>
+        <Card
+          className={`${classes['card']} ${classes['identityCard']}`}
+          padding={0}
+          radius="md"
+          withBorder
+          data-record-card="true"
+          data-record-card-layout="identity"
+        >
+          <Card.Section className={classes['identityHeader']}>
+            {media === undefined ? null : (
+              <div className={classes['identityMedia']}>{media}</div>
+            )}
+            <div className={classes['identityText']}>
+              <Title order={3} className={classes['identityTitle']}>
+                {titleControl}
+              </Title>
+              {secondaryLine === undefined ? null : (
+                <Text className={classes['identityLead']}>{secondaryLine}</Text>
+              )}
+              {badges === undefined ? null : (
+                <div className={classes['badges']}>{badges}</div>
+              )}
+            </div>
+          </Card.Section>
+          {facts === undefined ? null : (
+            <RecordFacts facts={facts} linkRenderer={linkRenderer} />
+          )}
+        </Card>
+      </div>
+    );
+  }
   const mediaAside = layout === 'mediaAside' || layout === 'compactMediaAside';
   const compactMediaAside = layout === 'compactMediaAside';
   const hasMedia = media !== undefined;
@@ -76,6 +93,7 @@ export function RecordCard({
               : renderLink({
                   destination,
                   linkRenderer,
+                  className: classes['link'] ?? '',
                   children: title,
                 })}
           </Title>
