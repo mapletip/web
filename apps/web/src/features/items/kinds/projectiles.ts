@@ -15,7 +15,7 @@ const projectileCard = {
     ];
     return facts.length === 0 ? undefined : facts.join(' · ');
   },
-  queryFields: [{ id: 'attack', accessor: 'attack' }],
+  queryFields: () => [{ id: 'attack', accessor: 'attack' }],
   sortOptions: [
     { label: 'Attack (high to low)', field: 'attack', direction: 'desc' },
     { label: 'Attack (low to high)', field: 'attack', direction: 'asc' },

@@ -25,7 +25,7 @@ import { canonicalBuildParam, DetailBreadcrumbs } from '@/features/detail';
 import { useRouteOverlay } from '@/features/route-overlay/useRouteOverlay';
 
 import { ITEM_KINDS } from '../kinds';
-import type { ItemKind } from '../kinds/types';
+import type { ItemCardContext, ItemKind } from '../kinds/types';
 import { MesoAmount } from '../shared';
 
 import { itemCardColumns, renderItemCard } from './item-card';
@@ -37,12 +37,14 @@ import {
   type ItemGroup,
 } from './page';
 import type { CategorizedItemRow } from './project';
+import type { ProjectedRelations } from './relation-projection';
 import { itemBrowseSearch, ITEM_SORT_OPTIONS } from './search-params';
 
 interface ItemFrameProps {
   readonly buildId: BuildId;
   readonly rows: readonly CategorizedItemRow[];
   readonly coverage?: ItemBrowseCoverage | undefined;
+  readonly relations?: ProjectedRelations | undefined;
   readonly group?: ItemGroup | undefined;
   readonly kind?: ItemKind | undefined;
   readonly all?: boolean;
@@ -138,15 +140,21 @@ export function categoryFacets({
   rows,
   kind,
   coverage,
+  relations = {},
 }: {
   readonly rows: readonly CategorizedItemRow[];
   readonly kind: ItemKind | undefined;
   readonly coverage: ItemBrowseCoverage | undefined;
+  readonly relations?: ProjectedRelations | undefined;
 }): readonly FacetDefinition<CategorizedItemRow>[] {
   if (kind === undefined) return [];
   const categoryRows = rows.filter((row) => row.kind === kind.id);
   return [
-    ...(kind.card?.facets?.({ rows: categoryRows, coverage }) ?? []),
+    ...(kind.card?.facets?.({
+      rows: categoryRows,
+      coverage,
+      relations,
+    }) ?? []),
     ...(categoryRows.some((row) => (row.questRewardCount ?? 0) > 0)
       ? [QUEST_REWARD_FACET]
       : []),
@@ -156,13 +164,15 @@ export function categoryFacets({
 /** First published fact shown on cross-category cards, or undefined if none. */
 export function itemPrimaryFact({
   record,
+  context = { coverage: undefined, relations: {} },
 }: {
   readonly record: CategorizedItemRow;
+  readonly context?: ItemCardContext | undefined;
 }): ReactNode {
   const category: ItemKind | undefined = ITEM_KINDS.find(
     (entry) => entry.id === record.kind,
   );
-  const categoryLead = category?.card?.lead(record);
+  const categoryLead = category?.card?.lead(record, context);
   if (categoryLead !== undefined) return categoryLead;
   if (record.success !== undefined) {
     return `${numberFormat.format(record.success)}% success`;
@@ -241,6 +251,7 @@ export function ItemFrame({
   buildId,
   rows,
   coverage,
+  relations = {},
   group,
   kind,
   all = false,
@@ -326,8 +337,13 @@ export function ItemFrame({
     () =>
       crossCategory
         ? crossCategoryFacets({ rows: displayedRows, coverage })
-        : categoryFacets({ rows: displayedRows, kind, coverage }),
-    [crossCategory, coverage, displayedRows, kind],
+        : categoryFacets({
+            rows: displayedRows,
+            kind,
+            coverage,
+            relations,
+          }),
+    [crossCategory, coverage, displayedRows, kind, relations],
   );
 
   return (
@@ -419,7 +435,10 @@ export function ItemFrame({
         queryFields={
           crossCategory
             ? ALL_QUERY_FIELDS
-            : [...CATEGORY_QUERY_FIELDS, ...(kind?.card?.queryFields ?? [])]
+            : [
+                ...CATEGORY_QUERY_FIELDS,
+                ...(kind?.card?.queryFields?.({ coverage, relations }) ?? []),
+              ]
         }
         searchFields={
           crossCategory ? ALL_SEARCH_FIELDS : CATEGORY_SEARCH_FIELDS
@@ -440,9 +459,15 @@ export function ItemFrame({
           renderItemCard({
             record,
             buildId,
+            context: { coverage, relations },
             crossCategory,
             ...(crossCategory
-              ? { secondaryLine: itemPrimaryFact({ record }) }
+              ? {
+                  secondaryLine: itemPrimaryFact({
+                    record,
+                    context: { coverage, relations },
+                  }),
+                }
               : {}),
             showCategoryLabel: crossCategory,
           })
