@@ -516,7 +516,7 @@ test('Item detail shortens monster lists beyond the limit and expands on request
 test('Item detail keeps item facts when connections fail, hides diagnostics, and recovers on retry', async ({
   page,
 }) => {
-  const neededQuestPath = `/${fixtureRelease.builds.get('cw-launch')!.itemRelatedEntityBrowse['needed-for-quest']!.path}`;
+  const recipePath = `/${fixtureRelease.builds.get('cw-launch')!.itemRelatedEntityBrowse['used-in-recipe']!.path}`;
   const items = new ItemsPage(page);
   await items.goto('/maplestory/items/etc/ores-and-gems');
 
@@ -531,7 +531,7 @@ test('Item detail keeps item facts when connections fail, hides diagnostics, and
       }
       return originalFetch(input, init);
     };
-  }, neededQuestPath);
+  }, recipePath);
 
   await items.itemAction('Woven Thread').click();
   const detail = page.locator('main');
@@ -539,9 +539,9 @@ test('Item detail keeps item facts when connections fail, hides diagnostics, and
   await expect(detail).toContainText('Ores & Gems');
   await expect(detail).toContainText('35 mesos');
   await expect(detail.getByRole('alert')).toHaveText(
-    'Required by quests could not be loaded.',
+    'Used in recipes could not be loaded.',
   );
-  await expect(detail).toContainText('Paper Kite');
+  await expect(detail).toContainText('Thread Trial');
   await expect(detail).toContainText('Crowned Warden');
   await expect(detail).not.toContainText('503');
   await expect(detail).not.toContainText('v2/items');
