@@ -29,10 +29,11 @@ import { useRouteOverlay } from '@/features/route-overlay/useRouteOverlay';
 
 import { ITEM_KINDS, ITEM_KINDS_BY_ID } from '../kinds';
 import { relationFilter, relationQueryField } from '../kinds/relation-filter';
-import type { ItemCardContext, ItemKind } from '../kinds/types';
+import type { ItemKind } from '../kinds/types';
 import { MesoAmount } from '../shared';
 
 import { formatFullness } from './fullness';
+import { groupItemRows } from './identical-items';
 import { itemCardColumns, renderItemCard } from './item-card';
 import { numberFormat } from './number-format';
 import {
@@ -104,22 +105,6 @@ const QUEST_REWARD_FACET: FacetDefinition<CategorizedItemRow> = {
   label: 'Quest reward',
   kind: 'boolean',
 };
-const ALL_FACETS: readonly FacetDefinition<CategorizedItemRow>[] = [
-  {
-    id: 'required-by-quests',
-    field: 'requiredByQuests',
-    label: 'Required by quests',
-    kind: 'boolean',
-  },
-  {
-    id: 'used-in-recipes',
-    field: 'usedInRecipes',
-    label: 'Used in recipes',
-    kind: 'boolean',
-  },
-  QUEST_REWARD_FACET,
-];
-
 function crossCategoryFacets({
   rows,
   coverage,
@@ -127,20 +112,32 @@ function crossCategoryFacets({
   readonly rows: readonly CategorizedItemRow[];
   readonly coverage?: ItemBrowseCoverage | undefined;
 }): readonly FacetDefinition<CategorizedItemRow>[] {
-  const available = new Set<string>();
-  if (rows.some((row) => (row.neededForQuestCount ?? 0) > 0)) {
-    available.add('required-by-quests');
-  }
-  if (
-    coverage?.relationships['used-in-recipe'] !== 'unsupported' &&
+  return [
+    ...(rows.some((row) => (row.neededForQuestCount ?? 0) > 0)
+      ? [
+          {
+            id: 'required-by-quests',
+            field: 'requiredByQuests',
+            label: 'Required by quests',
+            kind: 'boolean' as const,
+          },
+        ]
+      : []),
+    ...(coverage?.relationships['used-in-recipe'] !== 'unsupported' &&
     rows.some((row) => (row.usedInRecipeCount ?? 0) > 0)
-  ) {
-    available.add('used-in-recipes');
-  }
-  if (rows.some((row) => (row.questRewardCount ?? 0) > 0)) {
-    available.add('quest-reward');
-  }
-  return ALL_FACETS.filter((facet) => available.has(facet.id));
+      ? [
+          {
+            id: 'used-in-recipes',
+            field: 'usedInRecipes',
+            label: 'Used in recipes',
+            kind: 'boolean' as const,
+          },
+        ]
+      : []),
+    ...(rows.some((row) => (row.questRewardCount ?? 0) > 0)
+      ? [QUEST_REWARD_FACET]
+      : []),
+  ];
 }
 
 export function categoryFacets({
@@ -171,12 +168,11 @@ export function categoryFacets({
 /** First published fact shown on cross-category cards, or undefined if none. */
 export function itemPrimaryFact({
   record,
-  context = { coverage: undefined, relations: {} },
 }: {
   readonly record: CategorizedItemRow;
-  readonly context?: ItemCardContext | undefined;
 }): ReactNode {
   const category: ItemKind | undefined = ITEM_KINDS_BY_ID.get(record.kind);
+  const context = { coverage: undefined, relations: {} };
   const categoryValue = category?.card?.value?.(record, context);
   const categoryLead = category?.card?.lead?.(record, context);
   const valueText =
@@ -309,26 +305,6 @@ export function ItemFrame({
     () => new Set(rows.map((row) => row.kind)),
     [rows],
   );
-  const crossCategory = all || kind === undefined;
-  const displayedRows = useMemo(() => {
-    if (kind !== undefined) {
-      const categoryRows = rows.filter((row) => row.kind === kind.id);
-      return (
-        kind.card?.group?.({
-          rows: categoryRows,
-          coverage,
-          relations,
-          ...(scrollTargetIcons ? { scrollTargetIcons } : {}),
-        }) ?? categoryRows
-      );
-    }
-    return group === undefined
-      ? rows
-      : rows.filter((row) => row.kindPath[1] === group);
-  }, [coverage, group, kind, relations, rows, scrollTargetIcons]);
-  const categorySearchFields = kind?.card?.group
-    ? (['name', 'names'] as const)
-    : CATEGORY_SEARCH_FIELDS;
   const currentId = kind?.id ?? group ?? 'all';
   const navSearch = itemBrowseSearch.browseStateToUrl({
     state: {
@@ -375,6 +351,42 @@ export function ItemFrame({
     },
     [overlay],
   );
+  const displayedRows = useMemo(
+    () =>
+      groupItemRows({
+        rows,
+        kinds: ITEM_KINDS,
+        context: {
+          coverage,
+          relations,
+          ...(descriptions === undefined ? {} : { descriptions }),
+          ...(scrollTargetIcons === undefined ? {} : { scrollTargetIcons }),
+        },
+      }).filter((row) =>
+        kind !== undefined
+          ? row.kind === kind.id
+          : group === undefined || row.kindPath[1] === group,
+      ),
+    [kind, group, rows, coverage, relations, descriptions, scrollTargetIcons],
+  );
+  const facets = useMemo(() => {
+    if (kind !== undefined)
+      return categoryFacets({
+        rows: displayedRows,
+        kind,
+        coverage,
+        relations,
+      });
+    return [
+      ...crossCategoryFacets({ rows: displayedRows, coverage }),
+      ...relationFilter({
+        relations,
+        kind: 'needed-for-quest',
+        label: 'Quest',
+      }),
+      ...relationFilter({ relations, kind: 'monster-drop', label: 'Monster' }),
+    ];
+  }, [coverage, displayedRows, kind, relations]);
   const allQueryFields = useMemo(
     () => [
       ...ALL_QUERY_FIELDS,
@@ -387,25 +399,12 @@ export function ItemFrame({
     ],
     [relations],
   );
-  const facets = useMemo(
-    () =>
-      crossCategory
-        ? [
-            ...crossCategoryFacets({ rows: displayedRows, coverage }),
-            ...relationFilter({
-              relations,
-              kind: 'needed-for-quest',
-              label: 'Quest',
-            }),
-            ...relationFilter({
-              relations,
-              kind: 'monster-drop',
-              label: 'Monster',
-            }),
-          ]
-        : categoryFacets({ rows: displayedRows, kind, coverage, relations }),
-    [crossCategory, coverage, displayedRows, kind, relations],
-  );
+  const categorySearchFields = kind?.card?.group
+    ? (['name', 'names'] as const)
+    : CATEGORY_SEARCH_FIELDS;
+  const crossCategory = kind === undefined;
+  const searchFields = crossCategory ? ALL_SEARCH_FIELDS : categorySearchFields;
+
   return (
     <BrowsePageShell fillViewport={false}>
       <FacetedBrowser
@@ -500,7 +499,7 @@ export function ItemFrame({
                 ...(kind?.card?.queryFields?.({ coverage, relations }) ?? []),
               ]
         }
-        searchFields={crossCategory ? ALL_SEARCH_FIELDS : categorySearchFields}
+        searchFields={searchFields}
         facets={facets}
         sortOptions={sortOptions}
         recordNoun={`${BUILDS[buildId].label} items`}
@@ -519,19 +518,10 @@ export function ItemFrame({
               ...(descriptions === undefined ? {} : { descriptions }),
               ...(scrollTargetIcons ? { scrollTargetIcons } : {}),
             },
-            crossCategory,
             ...(crossCategory
-              ? {
-                  secondaryLine: itemPrimaryFact({
-                    record,
-                    context: {
-                      coverage,
-                      relations,
-                      ...(scrollTargetIcons ? { scrollTargetIcons } : {}),
-                    },
-                  }),
-                }
+              ? { secondaryLine: itemPrimaryFact({ record }) }
               : {}),
+            crossCategory,
           })
         }
         state={browseState}

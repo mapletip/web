@@ -35,7 +35,7 @@ export type ProjectedRelations = Partial<
   Record<ProjectedRelationKind, ProjectedRelation>
 >;
 
-export interface ProjectedItemData {
+interface ProjectedItemData {
   readonly relations: ProjectedRelations;
   readonly descriptions?: Readonly<Record<string, string>>;
 }

@@ -229,6 +229,15 @@ describe('Items Browse server rendering', () => {
     expect(Number(lookup?.[1])).toBeGreaterThan(0);
   });
 
+  it('renders identical items as one card in the first response', async () => {
+    const { html } = await renderPath(
+      '/maplestory/items/use/potions-and-food?q=Silverleaf%20Draught',
+    );
+    const main = mainHtml(html).replaceAll('<!-- -->', '');
+    expect(main).toContain('1 Item');
+    expect(main).toContain('2 versions');
+  });
+
   it('renders both published relationship lookups and all-items filters', async () => {
     const landing = await renderPath('/maplestory/items');
     const landingMain = mainHtml(landing.html);
@@ -431,23 +440,30 @@ describe('Items Browse server rendering', () => {
     expect(main).not.toContain('Sells for');
   });
 
-  it('renders projectile card facts and attack sorts in the first response', async () => {
-    const stars = await renderPath('/maplestory/items/use/throwing-stars');
-    const starsMain = mainHtml(stars.html);
-    expect(starsMain).toContain('Practice Stars');
-    expect(starsMain).toContain('+27 attack');
-    expect(starsMain).toContain('800 per stack');
-    expect(starsMain).not.toContain('Silent Arrow');
-    expect(starsMain).toContain('data-record-card-layout="compactMediaAside"');
+  it('renders each projectile category and its class description', async () => {
+    const cw = await renderPath('/maplestory/items/use/throwing-stars');
+    const cwMain = mainHtml(cw.html);
+    expect(cwMain).toContain('Practice Stars');
+    expect(cwMain).toContain('+27 attack');
+    expect(cwMain).toContain('800 per stack');
+    expect(cwMain).not.toContain('Silent Arrow');
+    expect(cwMain).toContain('Used by Thieves with a claw.');
+    expect(cwMain).toContain('data-record-card-layout="compactMediaAside"');
 
-    const arrows = await renderPath('/maplestory/items/use/arrows');
-    const arrowsMain = mainHtml(arrows.html);
-    expect(arrowsMain).toContain('Silent Arrow');
-    expect(arrowsMain).toContain('2,000 per stack');
-    expect(arrowsMain).not.toContain('Practice Stars');
+    const gms = await renderPath('/maplestory/gms-v83/items/use/bullets');
+    const gmsMain = mainHtml(gms.html);
+    expect(gmsMain).toContain('GMS Practice Bullet');
+    expect(gmsMain).toContain('Used by Pirates with a gun.');
 
-    const bullets = await renderPath('/maplestory/gms-v83/items/use/bullets');
-    expect(mainHtml(bullets.html)).toContain('GMS Practice Bullet');
+    const arrows = mainHtml(
+      (await renderPath('/maplestory/items/use/arrows')).html,
+    );
+    expect(arrows).toContain('Silent Arrow');
+    expect(arrows).toContain('2,000 per stack');
+    expect(arrows).toContain(
+      'Used by Bowmen. Bows and crossbows each take their own arrows.',
+    );
+    expect(arrows).not.toContain('Practice Stars');
 
     const desc = await renderPath(
       '/maplestory/items/use/throwing-stars?sort=attack-desc',
@@ -500,30 +516,6 @@ describe('Items Browse server rendering', () => {
     },
   );
 
-  it('renders projectile types on separate category pages', async () => {
-    const stars = mainHtml(
-      (await renderPath('/maplestory/items/use/throwing-stars')).html,
-    );
-    expect(stars).toContain('Practice Stars');
-    expect(stars).toContain('Used by Thieves with a claw.');
-    expect(stars).not.toContain('Silent Arrow');
-
-    const arrows = mainHtml(
-      (await renderPath('/maplestory/items/use/arrows')).html,
-    );
-    expect(arrows).toContain('Silent Arrow');
-    expect(arrows).toContain(
-      'Used by Bowmen. Bows and crossbows each take their own arrows.',
-    );
-    expect(arrows).not.toContain('Practice Stars');
-
-    const bullets = mainHtml(
-      (await renderPath('/maplestory/gms-v83/items/use/bullets')).html,
-    );
-    expect(bullets).toContain('GMS Practice Bullet');
-    expect(bullets).toContain('Used by Pirates with a gun.');
-  });
-
   it('serves an empty category with its heading, empty state and noindex, and hides it from group rails', async () => {
     const base = fixtureBrowse('cw-launch');
     mockedLoad.mockResolvedValue({
@@ -554,7 +546,6 @@ describe('Items Browse server rendering', () => {
     '/maplestory/not-a-build/items/use/scrolls',
     '/maplestory/items/unknown',
     '/maplestory/items/use/recovery',
-    '/maplestory/items/use/stars-and-arrows',
     '/maplestory/items/etc/scrolls',
     '/maplestory/items/practice-tonic-123',
   ])('returns not found for %s', async (path) => {
@@ -822,7 +813,7 @@ describe('Items Browse server rendering', () => {
       ITEM_GROUPS.map((group) => [buildId, group.id, group.label] as const),
     ),
   )(
-    'renders %s group page %s with category navigation and item cards',
+    'renders %s group page %s with category navigation and cross-category cards',
     async (buildId, groupId, groupLabel) => {
       const { router, html } = await renderPath(
         itemPath({ buildId, group: groupId }),
@@ -839,7 +830,8 @@ describe('Items Browse server rendering', () => {
       expect(isNotFound(router)).toBe(false);
       expect(main).toContain(escapeHtml(groupLabel));
       expect(main).toContain('Item categories');
-      expect(main).toContain('data-record-card="true"');
+      expect(main).not.toContain('Category choices');
+      expect(main).toContain('data-record-card-layout="compactMediaAside"');
       for (const kind of groupKinds) {
         expect(
           anchorInnerHtml({
@@ -860,7 +852,7 @@ describe('Items Browse server rendering', () => {
     },
   );
 
-  it('shows items from multiple ETC categories and paginates the full list', async () => {
+  it('shows items from multiple ETC categories and omits empty category links', async () => {
     const base = fixtureBrowse('cw-launch');
     const { html } = await renderPath('/maplestory/items/etc');
     const main = mainHtml(html);
@@ -869,11 +861,9 @@ describe('Items Browse server rendering', () => {
     const drops = base.rows.filter((row) => row.kind === 'monster-drops');
     expect(drops.length).toBeGreaterThan(3);
     const fourthDrop = [...drops].sort((left, right) =>
-      (left.name ?? '').localeCompare(right.name ?? '', 'en-US', {
-        numeric: true,
-      }),
+      left.name.localeCompare(right.name, 'en-US', { numeric: true }),
     )[3];
-    if (fourthDrop?.name === undefined)
+    if (fourthDrop === undefined)
       throw new Error('Expected four monster drops');
     expect(main).toContain(escapeHtml(fourthDrop.name));
     expect(

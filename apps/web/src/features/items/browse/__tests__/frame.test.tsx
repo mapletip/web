@@ -67,6 +67,7 @@ describe('itemPrimaryFact', () => {
         }),
       }),
     ).toBe('+27 attack · 800 per stack');
+
     expect(
       itemPrimaryFact({
         record: makeRow({
