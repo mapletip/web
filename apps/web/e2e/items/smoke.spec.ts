@@ -246,9 +246,8 @@ test('Projectile cards, attack sort, and GMS v83 Monster Cards work as published
   await items.goto(PROJECTILES);
   await expect(items.item('Practice Stars')).toBeVisible();
   await expect(page.getByText('Used by Thieves with a claw.')).toBeVisible();
-  await expect(
-    page.getByText('+27 attack · 800 per stack', { exact: true }),
-  ).toBeVisible();
+  await expect(page.getByText('+27 attack', { exact: true })).toBeVisible();
+  await expect(page.getByText('800 per stack', { exact: true })).toBeVisible();
   await page.getByRole('combobox', { name: 'Sort' }).click();
   await page.getByRole('option', { name: 'Attack (high to low)' }).click();
   await expect(
@@ -274,7 +273,10 @@ test('Projectile cards, attack sort, and GMS v83 Monster Cards work as published
   await items.goto('/maplestory/gms-v83/items/use/monster-cards');
   await expect(items.item('GMS Native Alpha Card')).toBeVisible();
   await expect(
-    page.getByText('+5 weapon attack · Lasts 30 minutes', { exact: true }),
+    page.getByText('+5 weapon attack', { exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByText('Lasts 30 minutes', { exact: true }).first(),
   ).toBeVisible();
 });
 
@@ -283,9 +285,8 @@ test('projectile short cards render on mobile', async ({ page, isMobile }) => {
   const items = new ItemsPage(page);
   await items.goto(PROJECTILES);
   await expect(items.item('Practice Stars')).toBeVisible();
-  await expect(
-    page.getByText('+27 attack · 800 per stack', { exact: true }),
-  ).toBeVisible();
+  await expect(page.getByText('+27 attack', { exact: true })).toBeVisible();
+  await expect(page.getByText('800 per stack', { exact: true })).toBeVisible();
 });
 
 test('Potion effects, buff stat, and HP sort narrow and order cards', async ({

@@ -4,17 +4,20 @@ import type { ItemKind } from './types';
 
 const projectileCard = {
   layout: 'short',
-  lead: (row) => {
-    const facts = [
-      ...(row.attack === undefined
-        ? []
-        : [`+${numberFormat.format(row.attack)} attack`]),
-      ...(row.maxStack === undefined
-        ? []
-        : [`${numberFormat.format(row.maxStack)} per stack`]),
-    ];
-    return facts.length === 0 ? undefined : facts.join(' · ');
-  },
+  value: (row) =>
+    row.attack === undefined
+      ? undefined
+      : [
+          {
+            id: 'attack',
+            text: `+${numberFormat.format(row.attack)} attack`,
+            tone: 'accent',
+          },
+        ],
+  lead: (row) =>
+    row.maxStack === undefined
+      ? undefined
+      : `${numberFormat.format(row.maxStack)} per stack`,
   queryFields: () => [{ id: 'attack', accessor: 'attack' }],
   sortOptions: [
     { label: 'Attack (high to low)', field: 'attack', direction: 'desc' },
