@@ -1,5 +1,6 @@
 import type { ItemBrowseRecordV2_2 } from '@mapletip/data/items';
 
+import { numberFormat } from '../browse/number-format';
 import type { CategorizedItemRow } from '../browse/project';
 
 type BuffStat = NonNullable<
@@ -22,8 +23,6 @@ export const BUFF_STAT_LABELS: Readonly<Record<BuffStat, string>> = {
   itemDropRate: 'item drop rate',
   mesoDropRate: 'meso drop rate',
 };
-
-const numberFormat = new Intl.NumberFormat('en-US');
 
 function formatDuration({ seconds }: { readonly seconds: number }): string {
   if (seconds < 60) return `${seconds} ${seconds === 1 ? 'second' : 'seconds'}`;

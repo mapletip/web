@@ -9,6 +9,8 @@ import { useState, type ReactElement } from 'react';
 
 import { DropSources } from '@/features/monsters/shared/DropCertaintyDisclosure';
 
+import { numberFormat } from '../browse/number-format';
+
 import type { LoadedItemRelations, ItemRelationSection } from './load';
 import {
   ITEM_DETAIL_MONSTER_LIMIT,
@@ -16,8 +18,6 @@ import {
   ITEM_DETAIL_RECIPE_LIMIT,
   type ItemDetailQuestEntry,
 } from './relations';
-
-const numberFormat = new Intl.NumberFormat('en-US');
 
 function RelationList<T extends { readonly key: string }>({
   items,

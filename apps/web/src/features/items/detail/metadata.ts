@@ -9,7 +9,7 @@ import {
 
 import { ITEM_GROUPS, itemPath } from '../browse/page';
 import type { CategorizedItemRow } from '../browse/project';
-import { ITEM_KINDS } from '../kinds';
+import { ITEM_KINDS_BY_ID } from '../kinds';
 
 export function itemDetailBreadcrumbs({
   record,
@@ -18,7 +18,7 @@ export function itemDetailBreadcrumbs({
   readonly record: CategorizedItemRow;
   readonly buildId: BuildId;
 }): readonly DetailBreadcrumb[] {
-  const kind = ITEM_KINDS.find((entry) => entry.id === record.kind);
+  const kind = ITEM_KINDS_BY_ID.get(record.kind);
   const group = kind?.group;
   const groupLabel = ITEM_GROUPS.find((entry) => entry.id === group)?.label;
   return [
@@ -43,7 +43,7 @@ export function itemDetailBreadcrumbs({
           },
         ]),
     {
-      label: record.name ?? 'Item',
+      label: record.name,
       path: buildRecordDetailPath(
         'items',
         record.slug,

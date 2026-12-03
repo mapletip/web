@@ -6,7 +6,7 @@ import { recordCardLinkRenderer } from '@/components/RouterLinks';
 import { MAPLEKIT_RELEASE, type BuildId } from '@/config/maplekit';
 import { buildRecordDetailPath } from '@/features/detail';
 
-import { ITEM_KINDS } from '../kinds';
+import { ITEM_KINDS_BY_ID } from '../kinds';
 import type { ItemCardContext, ItemKind } from '../kinds/types';
 
 import type { CategorizedItemRow } from './project';
@@ -34,9 +34,8 @@ export function itemCardColumns({
   if (kind?.card?.columns !== undefined) return kind.card.columns;
   return isPictureLayout(kind) ? PICTURE_CARD_COLUMNS : ASIDE_CARD_COLUMNS;
 }
-
 const ITEM_KIND_LABELS: ReadonlyMap<string, string> = new Map(
-  ITEM_KINDS.map((entry) => [entry.id, entry.label]),
+  [...ITEM_KINDS_BY_ID].map(([id, kind]) => [id, kind.label]),
 );
 
 interface RenderItemCardOptions {
@@ -60,9 +59,7 @@ export function renderItemCard({
   crossCategory = false,
   context = { coverage: undefined, relations: {} },
 }: RenderItemCardOptions): ReactElement {
-  const kind: ItemKind | undefined = ITEM_KINDS.find(
-    (entry) => entry.id === record.kind,
-  );
+  const kind: ItemKind | undefined = ITEM_KINDS_BY_ID.get(record.kind);
   // Category cards only on their own category page.
   const card = crossCategory ? undefined : kind?.card;
   const layout = card?.layout ?? 'picture';
