@@ -4,7 +4,7 @@ import type {
   ItemBrowseRowV2_2,
   ItemRelatedEntityBrowsePack,
 } from '@mapletip/data/items';
-import { getItemRelatedEntities } from '@mapletip/data/items';
+import { getItemRelatedEntities, itemIconUrl } from '@mapletip/data/items';
 import { openRelease } from '@mapletip/data/release';
 import { theme } from '@mapletip/theme';
 import {
@@ -16,7 +16,7 @@ import { gzipSync } from 'node:zlib';
 import { renderToString } from 'react-dom/server';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import type { BuildId } from '@/config/maplekit';
+import { MAPLEKIT_RELEASE, type BuildId } from '@/config/maplekit';
 import { fixtureRelease } from '@/mocks/release';
 import { routeTree } from '@/routeTree.gen';
 
@@ -706,6 +706,15 @@ describe('Items Browse server rendering', () => {
         expect(inner).toContain(escapeHtml(kind.label));
         expect(inner).toContain(String(count));
         expect(inner).toContain('<img');
+        const icon =
+          'iconItemId' in kind
+            ? browse.rows.find((row) => row.sourceId === kind.iconItemId)?.icon
+            : undefined;
+        expect(inner).toContain(
+          icon === undefined
+            ? '<img'
+            : itemIconUrl(MAPLEKIT_RELEASE.baseUrl, icon),
+        );
       }
 
       const emptyKinds = ITEM_KINDS.filter(

@@ -43,8 +43,7 @@ export const potionsAndFood = {
   group: 'use',
   slug: 'potions-and-food',
   label: 'Potions & Food',
-  iconContentId:
-    '1cb0671554c0cb6eb6a95aca81a1cc52d11b5853a371741cf790463c0dccccb1',
+  iconItemId: '02012000',
   matches: (row) =>
     row.itemClass === 'consume' &&
     row.types?.includes('meso-pouch') !== true &&

@@ -4,6 +4,8 @@ import type {
 } from '@mapletip/data/items';
 import { describe, expect, it } from 'vitest';
 
+import { ITEM_KINDS } from '@/features/items/kinds';
+
 import { fixtureRelease } from '../release';
 import { spriteResponse } from '../sprites';
 import {
@@ -47,12 +49,24 @@ function browsePack(buildId: BuildId): FixtureItemBrowsePack {
 
 function rowFor(
   buildId: BuildId,
-  sourceId: string,
+  itemId: string,
 ): ItemBrowseRecordV2_2 | undefined {
+  const sourceId = itemFor(buildId, itemId)?.sourceId ?? itemId;
   return Object.values(browsePack(buildId).records).find(
     (record) => record?.sourceId === sourceId,
   );
 }
+
+it('resolves every category icon from the mock browse rosters', () => {
+  const records = (['cw-launch', 'gms-v83'] as const).flatMap((buildId) =>
+    Object.values(browsePack(buildId).records),
+  );
+  for (const kind of ITEM_KINDS) {
+    if (!('iconItemId' in kind)) continue;
+    const row = records.find((record) => record?.sourceId === kind.iconItemId);
+    expect(row?.icon.state).toBe('known');
+  }
+});
 
 function itemHasType(item: FixtureItem | undefined, type: string): boolean {
   return (

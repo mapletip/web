@@ -5,8 +5,7 @@ export const boxes = {
   group: 'use',
   slug: 'boxes',
   label: 'Boxes',
-  iconContentId:
-    'cc78d2418978f78394df682664352ee29cb05c6eab276916eea5bb829fe4a595',
+  iconItemId: '02022465',
   matches: (row) =>
     row.itemClass === 'consume' &&
     row.functions?.includes('reward-container') === true,
