@@ -52,12 +52,39 @@ describe('text category cards', () => {
       'A long published note that continues beyond the space shown on its card.',
     ],
   ])('leads with the published description: %s', (description, expected) => {
-    expect(
-      otherUse.card?.lead(baseRow, {
-        ...context,
-        descriptions: { [baseRow.sourceId]: description },
-      }),
-    ).toBe(expected);
+    const view = render(
+      <MantineProvider>
+        <p>
+          {otherUse.card?.lead(baseRow, {
+            ...context,
+            descriptions: { [baseRow.sourceId]: description },
+          })}
+        </p>
+      </MantineProvider>,
+    );
+    expect(view.container.querySelector('p')?.textContent).toBe(expected);
+    view.unmount();
+  });
+
+  it('formats MapleStory text codes in card descriptions', () => {
+    const view = render(
+      <MantineProvider>
+        <p>
+          {otherUse.card?.lead(baseRow, {
+            ...context,
+            descriptions: {
+              [baseRow.sourceId]:
+                '#cDouble-click# to open the practice box.\\nA small surprise waits inside.',
+            },
+          })}
+        </p>
+      </MantineProvider>,
+    );
+    expect(view.container.querySelector('p')?.textContent).toBe(
+      'Double-click to open the practice box. A small surprise waits inside.',
+    );
+    expect(screen.getByText('Double-click')).toHaveStyle({ fontWeight: '600' });
+    view.unmount();
   });
 
   it.each([
