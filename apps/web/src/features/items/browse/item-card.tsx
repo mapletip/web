@@ -88,6 +88,24 @@ export function renderItemCard({
     },
     renderLink: recordCardLinkRenderer,
   };
+  if (layout === 'quietIdentity') {
+    return (
+      <RecordCard
+        layout="quietIdentity"
+        {...(fact === undefined ? {} : { leadLine: fact })}
+        {...(card?.inlineLabels === undefined
+          ? {}
+          : { inlineLabels: card.inlineLabels(record, context) })}
+        {...(card?.detailLine === undefined
+          ? {}
+          : { detailLine: card.detailLine(record, context) })}
+        {...(card?.detailFirst === undefined
+          ? {}
+          : { detailFirst: card.detailFirst })}
+        {...shared}
+      />
+    );
+  }
   if (layout === 'identity') {
     const facts = card?.facts?.(record, { ...context, buildId });
     return (

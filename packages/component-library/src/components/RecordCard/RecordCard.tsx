@@ -8,20 +8,25 @@ import { RecordFacts } from '@/components/RecordCard/RecordFacts';
 import type { RecordCardProps } from '@/components/RecordCard/types';
 
 /** A generic record card with optional media, footer and host-rendered link. */
-export function RecordCard({
-  title,
-  layout = 'default',
-  secondaryLine,
-  secondaryLineClamp,
-  leadLine,
-  badges,
-  media,
-  footer,
-  destination,
-  facts,
-  renderLink: linkRenderer,
-  linkScope = 'card',
-}: RecordCardProps): ReactElement {
+export function RecordCard(props: RecordCardProps): ReactElement {
+  const {
+    title,
+    layout = 'default',
+    secondaryLine,
+    secondaryLineClamp,
+    leadLine,
+    badges,
+    media,
+    footer,
+    destination,
+    renderLink: linkRenderer,
+    linkScope = 'card',
+  } = props;
+  const facts = props.layout === 'quietIdentity' ? undefined : props.facts;
+  const quiet = props.layout === 'quietIdentity' ? props : undefined;
+  const inlineLabels = quiet?.inlineLabels;
+  const detailLine = quiet?.detailLine;
+  const detailFirst = quiet?.detailFirst === true;
   if (layout === 'picture') {
     const titleControl =
       destination === undefined
@@ -73,7 +78,7 @@ export function RecordCard({
       </div>
     );
   }
-  if (layout === 'identity') {
+  if (layout === 'identity' || layout === 'quietIdentity') {
     const titleControl =
       destination === undefined
         ? title
@@ -83,15 +88,34 @@ export function RecordCard({
             className: classes['link'] ?? '',
             children: title,
           });
+    const labelsContent =
+      layout === 'quietIdentity' &&
+      inlineLabels !== undefined &&
+      inlineLabels.length > 0 ? (
+        <ul className={classes['inlineLabels']}>
+          {inlineLabels.map((item) => (
+            <li key={item.id} className={classes[`inlineLabel${item.tone}`]}>
+              <span aria-hidden="true" className={classes['inlineLabelIcon']}>
+                {item.icon}
+              </span>
+              {item.label}
+            </li>
+          ))}
+        </ul>
+      ) : null;
+    const detailContent =
+      layout === 'quietIdentity' && detailLine !== undefined ? (
+        <div className={classes['quietDetail']}>{detailLine}</div>
+      ) : null;
     return (
       <div className={classes['linkedCard']}>
         <Card
-          className={`${classes['card']} ${classes['identityCard']}`}
+          className={`${classes['card']} ${classes['identityCard']} ${layout === 'quietIdentity' ? classes['quietIdentity'] : ''} ${detailFirst ? classes['detailFirst'] : ''}`}
           padding={0}
           radius="md"
           withBorder
           data-record-card="true"
-          data-record-card-layout="identity"
+          data-record-card-layout={layout}
         >
           <Card.Section className={classes['identityHeader']}>
             {media === undefined ? null : (
@@ -109,6 +133,8 @@ export function RecordCard({
               )}
             </div>
           </Card.Section>
+          {detailFirst ? detailContent : labelsContent}
+          {detailFirst ? labelsContent : detailContent}
           {facts === undefined ? null : (
             <RecordFacts facts={facts} linkRenderer={linkRenderer} />
           )}
