@@ -13,7 +13,11 @@ import { monsterDrops } from '../kinds/monster-drops';
 import { ItemFrame } from './frame';
 import type { LoadedItemBrowse } from './load';
 import { itemPageHead, resolveItemKind, type ItemGroup } from './page';
-import { loadProjectedItemData } from './relation-projection';
+import {
+  loadProjectedItemData,
+  type ProjectedItemData,
+  type ProjectedRelationKind,
+} from './relation-projection';
 import { itemBrowseSearch } from './search-params';
 
 const browseRouteApi = getRouteApi('/maplestory/{-$buildId}/items/_browse');
@@ -78,35 +82,72 @@ export function itemGroupRouteOptions<TPath extends GroupRoutePath>({
       readonly parentMatchPromise: Promise<{ loaderData?: LoadedItemBrowse }>;
     }) => {
       const { loaderData } = await parentMatchPromise;
+      const groupRows =
+        loaderData?.rows.filter((row) => row.kindPath[1] === group) ?? [];
       const kindParam = params.kind;
       const legacyAddress =
         kindParam === undefined ? null : parseRecordAddress(kindParam);
       if (
         kindParam !== undefined &&
         legacyAddress !== null &&
-        loaderData?.rows.some((row) => row.publicId === legacyAddress.publicId)
+        groupRows.some((row) => row.publicId === legacyAddress.publicId)
       ) {
         redirectLegacyItem({
           buildId: requireBuildId(params.buildId),
           identifier: kindParam,
-          rows: loaderData.rows,
+          rows: groupRows,
         });
       }
       const kind = resolveItemKind({ group, slug: params.kind });
-      const projected =
-        (kind !== undefined || group === 'etc') && loaderData !== undefined
-          ? await loadProjectedItemData({
+      let projected: ProjectedItemData = { relations: {} };
+      if (loaderData !== undefined) {
+        if (kind !== undefined) {
+          projected = await loadProjectedItemData({
+            buildId: requireBuildId(params.buildId),
+            kind,
+            rows: groupRows,
+            coverage: loaderData.coverage,
+          });
+        } else {
+          const relationKinds: ProjectedRelationKind[] = [
+            ...(groupRows.some((row) => (row.neededForQuestCount ?? 0) > 0)
+              ? (['needed-for-quest'] as const)
+              : []),
+            ...(groupRows.some((row) => (row.monsterDropCount ?? 0) > 0)
+              ? (['monster-drop'] as const)
+              : []),
+          ];
+          const [groupData, descriptionsData] = await Promise.all([
+            loadProjectedItemData({
               buildId: requireBuildId(params.buildId),
-              kind: kind ?? monsterDrops,
-              rows: loaderData.rows,
+              rows: groupRows,
               coverage: loaderData.coverage,
-            })
-          : { relations: {} };
+              relationKinds,
+            }),
+            group === 'etc'
+              ? loadProjectedItemData({
+                  buildId: requireBuildId(params.buildId),
+                  kind: monsterDrops,
+                  rows: groupRows,
+                  coverage: loaderData.coverage,
+                  relationKinds: [],
+                })
+              : Promise.resolve(undefined),
+          ]);
+          projected = {
+            relations: groupData.relations,
+            ...(descriptionsData?.descriptions === undefined
+              ? {}
+              : { descriptions: descriptionsData.descriptions }),
+          };
+        }
+      }
       return {
         ...projected,
         empty:
-          kind !== undefined &&
-          loaderData?.rows.every((row) => row.kind !== kind.id),
+          kind === undefined
+            ? groupRows.length === 0
+            : !groupRows.some((row) => row.kind === kind.id),
       };
     },
     head: ({
