@@ -31,6 +31,7 @@ import { ITEM_KINDS } from '../kinds';
 import type { ItemCardContext, ItemKind } from '../kinds/types';
 import { MesoAmount } from '../shared';
 
+import { formatFullness } from './fullness';
 import { itemCardColumns, renderItemCard } from './item-card';
 import {
   ITEM_GROUPS,
@@ -49,6 +50,7 @@ interface ItemFrameProps {
   readonly coverage?: ItemBrowseCoverage | undefined;
   readonly scrollTargetIcons?: StaticItemBrowseV2_2['scrollTargetIcons'];
   readonly relations?: ProjectedRelations | undefined;
+  readonly descriptions?: Readonly<Record<string, string>>;
   readonly group?: ItemGroup | undefined;
   readonly kind?: ItemKind | undefined;
   readonly all?: boolean;
@@ -182,7 +184,7 @@ export function itemPrimaryFact({
     return `${numberFormat.format(record.success)}% success`;
   }
   if (record.fullness !== undefined) {
-    return `Restores ${numberFormat.format(record.fullness)} fullness`;
+    return formatFullness({ fullness: record.fullness });
   }
   if (
     record.neededForQuestCount !== undefined &&
@@ -257,6 +259,7 @@ export function ItemFrame({
   coverage,
   scrollTargetIcons,
   relations = {},
+  descriptions,
   group,
   kind,
   all = false,
@@ -487,6 +490,7 @@ export function ItemFrame({
             context: {
               coverage,
               relations,
+              ...(descriptions === undefined ? {} : { descriptions }),
               ...(scrollTargetIcons ? { scrollTargetIcons } : {}),
             },
             crossCategory,
