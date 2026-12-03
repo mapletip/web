@@ -42,8 +42,8 @@ export interface RenderItemCardOptions {
   readonly record: CategorizedItemRow;
   readonly buildId: BuildId;
   readonly secondaryLine?: ReactNode | undefined;
+  /** Cross-category results: a plain picture card labelled with the item's category. */
   readonly crossCategory?: boolean | undefined;
-  readonly showCategoryLabel?: boolean | undefined;
   readonly context?: ItemCardContext | undefined;
 }
 
@@ -57,22 +57,23 @@ export function renderItemCard({
   buildId,
   secondaryLine,
   crossCategory = false,
-  showCategoryLabel = false,
   context = { coverage: undefined, relations: {} },
 }: RenderItemCardOptions): ReactElement {
   const kind: ItemKind | undefined = ITEM_KINDS.find(
     (entry) => entry.id === record.kind,
   );
+  // Category cards only on their own category page.
   const card = crossCategory ? undefined : kind?.card;
+  const layout = card?.layout ?? 'picture';
   const fact = secondaryLine ?? card?.lead(record, context);
-  const media = (
+  const media = card?.media?.(record, context) ?? (
     <Thumbnail
       src={
         record.icon === undefined
           ? undefined
           : itemIconUrl(MAPLEKIT_RELEASE.baseUrl, record.icon)
       }
-      {...(isPictureLayout(kind) ? PICTURE_THUMBNAIL : ASIDE_THUMBNAIL)}
+      {...(layout === 'picture' ? PICTURE_THUMBNAIL : ASIDE_THUMBNAIL)}
     />
   );
   const shared = {
@@ -88,8 +89,8 @@ export function renderItemCard({
     },
     renderLink: recordCardLinkRenderer,
   };
-  if (card?.layout === 'identity') {
-    const facts = card.facts?.(record, context);
+  if (layout === 'identity') {
+    const facts = card?.facts?.(record, { ...context, buildId });
     return (
       <RecordCard
         layout="identity"
@@ -99,7 +100,7 @@ export function renderItemCard({
       />
     );
   }
-  return card?.layout === 'short' ? (
+  return layout === 'short' ? (
     <RecordCard
       layout="compactMediaAside"
       {...(fact === undefined ? {} : { secondaryLine: fact })}
@@ -108,9 +109,7 @@ export function renderItemCard({
   ) : (
     <RecordCard
       layout="picture"
-      leadLine={
-        showCategoryLabel ? ITEM_KIND_LABELS.get(record.kind) : undefined
-      }
+      leadLine={crossCategory ? ITEM_KIND_LABELS.get(record.kind) : undefined}
       {...(fact === undefined ? {} : { secondaryLine: fact })}
       {...shared}
     />
