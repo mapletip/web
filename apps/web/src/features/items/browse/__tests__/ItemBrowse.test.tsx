@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 
 import { cashShop } from '../../kinds/cash-shop';
 import { chairs } from '../../kinds/chairs';
-import { categoryFacets, itemPrimaryFact } from '../frame';
+import { categoryFacets, itemPrimaryFact } from '../ItemBrowse';
 import type { CategorizedItemRow } from '../project';
 
 function makeRow(

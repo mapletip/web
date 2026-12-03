@@ -47,7 +47,7 @@ import type { CategorizedItemRow } from './project';
 import type { ProjectedRelations } from './relation-projection';
 import { itemBrowseSearch, ITEM_SORT_OPTIONS } from './search-params';
 
-interface ItemFrameProps {
+interface ItemBrowseProps {
   readonly buildId: BuildId;
   readonly rows: readonly CategorizedItemRow[];
   readonly coverage?: ItemBrowseCoverage | undefined;
@@ -258,7 +258,7 @@ function itemNavigationTree({
 }
 
 /** Shared group and category results, driven by the category registry. */
-export function ItemFrame({
+export function ItemBrowse({
   buildId,
   rows,
   coverage,
@@ -270,7 +270,7 @@ export function ItemFrame({
   all = false,
   search,
   onSearchChange,
-}: ItemFrameProps) {
+}: ItemBrowseProps) {
   const router = useRouter();
   const overlay = useRouteOverlay(browseOverlayOptions);
   const sortOptions = useMemo(() => {

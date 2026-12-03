@@ -9,9 +9,9 @@ import { useState, type ReactElement } from 'react';
 
 import { DropSources } from '@/features/monsters/shared/DropCertaintyDisclosure';
 
-import { formatGameText } from '../browse/game-text';
-import { GameText } from '../browse/GameText';
 import { numberFormat } from '../browse/number-format';
+import { formatGameText } from '../shared/game-text';
+import { GameText } from '../shared/GameText';
 
 import type { LoadedItemRelations, ItemRelationSection } from './load';
 import {

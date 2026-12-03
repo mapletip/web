@@ -5,7 +5,7 @@ import {
 } from '@tanstack/react-router';
 
 import { requireBuildId } from '@/features/detail';
-import { ItemFrame } from '@/features/items/browse/frame';
+import { ItemBrowse } from '@/features/items/browse/ItemBrowse';
 import type { LoadedItemBrowse } from '@/features/items/browse/load';
 import { itemPageHead } from '@/features/items/browse/page';
 import { loadProjectedRelations } from '@/features/items/browse/relation-projection';
@@ -53,7 +53,7 @@ function ItemsPage() {
   const search = Route.useSearch();
   const navigate = Route.useNavigate();
   return (
-    <ItemFrame
+    <ItemBrowse
       buildId={buildId}
       rows={result.rows}
       coverage={result.coverage}

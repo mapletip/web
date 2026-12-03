@@ -1,6 +1,6 @@
 import { createElement } from 'react';
 
-import { GameText } from '../browse/GameText';
+import { GameText } from '../shared/GameText';
 
 import { relationFilter, relationQueryField } from './relation-filter';
 import type { ItemKind } from './types';
