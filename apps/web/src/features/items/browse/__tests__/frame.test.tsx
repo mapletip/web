@@ -123,7 +123,7 @@ describe('itemPrimaryFact', () => {
           sellPrice: 10,
         }),
       }),
-    ).toBe('Required by a quest');
+    ).toMatchObject({ props: { amount: 10 } });
 
     expect(
       itemPrimaryFact({
