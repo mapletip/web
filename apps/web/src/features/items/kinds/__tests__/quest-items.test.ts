@@ -1,4 +1,7 @@
+import { MantineProvider } from '@mantine/core';
 import type { ItemBrowseCoverage } from '@mapletip/data/items';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 
 import type { CategorizedItemRow } from '../../browse/project';
@@ -42,24 +45,29 @@ describe('Quest Items card', () => {
       coverage: complete,
       relations: { 'needed-for-quest': relation },
     };
-    expect(
-      questItems.card.lead(row({ key: 'item:one', count: 1 }), context),
-    ).toBe('Required by Amber Errand');
-    expect(
-      questItems.card.lead(row({ key: 'item:one', count: 3 }), context),
-    ).toBe('Required by Amber Errand');
+    for (const count of [1, 3]) {
+      const lead = questItems.card.lead(
+        row({ key: 'item:one', count }),
+        context,
+      );
+      const html = renderToStaticMarkup(
+        createElement(MantineProvider, null, lead),
+      );
+      expect(html).toContain('For the quest ');
+      expect(html).toContain('Amber Errand</span>');
+    }
     expect(
       questItems.card.lead(row({ key: 'item:many', count: 3 }), context),
-    ).toBe('Required by 3 quests');
+    ).toBe('For 3 quests');
     expect(
       questItems.card.lead(row({ key: 'item:one', count: 1 }), {
         coverage: complete,
         relations: {},
       }),
-    ).toBe('Required by 1 quest');
+    ).toBe('For 1 quest');
   });
 
-  it('shows a zero lead and facet option only with complete coverage', () => {
+  it('shows a zero lead and filter only with complete coverage', () => {
     const empty = row({ key: 'item:empty', count: 0 });
     expect(
       questItems.card.lead(empty, { coverage: complete, relations: {} }),
