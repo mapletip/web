@@ -131,6 +131,9 @@ export function SortSelect({
       checkIconPosition="left"
       withAlignedLabels
       allowDeselect={false}
+      // Centered, the dropdown is placed before it takes the input's width, so
+      // on a phone it overflows, widens the page and grows again forever.
+      comboboxProps={{ position: 'bottom-start' }}
       value={selectedValue}
       data={data}
       onChange={(value) => {
